@@ -490,6 +490,10 @@ once a release is tagged. The current `0.1.0` contract is pre-stable.
 
 ### Changed
 
+- The schemas, examples and documentation are licensed under Apache-2.0
+  instead of AGPL-3.0-or-later (#18), so that anyone may adopt the format. The
+  Python tools in `scripts/` and their tests keep AGPL-3.0-or-later.
+
 - A parameter's `defaultValue` satisfies `required` (#14), as in the engine
   (axioval/engine#387): a rule instance may leave a required parameter with a
   default unstated, and only a required parameter without one must be stated.

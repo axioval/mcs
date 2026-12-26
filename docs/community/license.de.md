@@ -5,28 +5,15 @@ hide:
 
 # Lizenz
 
-Axioval MCS ist unter der [GNU Affero General Public License, Version 3 oder später](https://spdx.org/licenses/AGPL-3.0-or-later.html) lizenziert.
+Alles, was das Format ausmacht, also die Schemas, die Beispiele und diese Dokumentation, steht unter der [Apache License 2.0](https://spdx.org/licenses/Apache-2.0.html). Sie dürfen es verwenden, kopieren und in eigene offene oder geschlossene Produkte einbauen.
+
+Die Python-Werkzeuge in `scripts/` und ihre Tests stehen unter der [GNU Affero General Public License, Version 3 oder später](https://github.com/axioval/mcs/blob/main/scripts/LICENSE).
+
+Ein Regelpaket ist das eigene Werk seiner Autorinnen und Autoren. Die Nutzung der Schemas legt ihm keine Lizenz auf; die eigene Lizenz steht im Paket.
 
 !!! warning "Maßgeblicher Lizenztext"
-    Lizenztexte sind rechtlich verbindliche Dokumente. Die maßgebliche, unveränderte Fassung befindet sich in der Repository-Datei [`LICENSE`](https://github.com/axioval/mcs/blob/main/LICENSE) und auf der [Seite der Free Software Foundation](https://www.gnu.org/licenses/agpl-3.0.html). Diese deutsche Seite ist eine verständliche Orientierung und ersetzt nicht den Lizenztext.
+    Maßgeblich ist der unveränderte englische Text in der Datei [`LICENSE`](https://github.com/axioval/mcs/blob/main/LICENSE), auch auf der [Seite der Apache Software Foundation](https://www.apache.org/licenses/LICENSE-2.0). Diese Seite ist nur eine Orientierung.
 
 ## Kurz erklärt
 
-Sie dürfen Axioval MCS verwenden, kopieren, weitergeben und verändern, sofern Sie die Bedingungen der AGPL-3.0-or-later einhalten. Bei Weitergabe müssen Lizenz- und Urheberrechtshinweise erhalten bleiben und der entsprechende Quelltext verfügbar sein. Veränderte Fassungen müssen als solche gekennzeichnet werden und insgesamt unter derselben Lizenz stehen.
-
-Wenn eine veränderte Fassung über ein Computernetz interaktiv genutzt wird, verlangt Abschnitt 13 der AGPL, den Nutzenden Zugang zum entsprechenden Quelltext dieser Fassung anzubieten.
-
-## Keine Gewährleistung
-
-Soweit gesetzlich zulässig wird das Programm ohne jede Gewährleistung bereitgestellt. Das gesamte Risiko hinsichtlich Qualität und Leistung liegt bei Ihnen. Die vollständigen Regelungen zum Gewährleistungsausschluss und zur Haftungsbeschränkung stehen in den Abschnitten 15 und 16 des maßgeblichen Lizenztexts.
-
-## Kennzeichnung
-
-??? example "Quelltext oder Befehle anzeigen"
-    ```text
-    Axioval MCS
-    Copyright (C) 2026 Axioval contributors
-    SPDX-License-Identifier: AGPL-3.0-or-later
-    ```
-
-Die vollständige Lizenz gehört zum Projekt und bleibt dort unverändert, damit ihre genaue rechtliche Bedeutung erhalten bleibt.
+Wer das Format weitergibt, legt den Lizenztext bei, lässt Urheberrechtshinweise stehen und kennzeichnet geänderte Dateien. Mitwirkende räumen eine Patentlizenz für ihre Beiträge ein. Es gibt keine Gewährleistung.

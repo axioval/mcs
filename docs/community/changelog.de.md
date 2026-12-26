@@ -11,6 +11,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Paket
 
 ## [Unveröffentlicht]
 
+### Lizenz
+
+- Schemas, Beispiele und Dokumentation stehen unter Apache-2.0 statt AGPL-3.0-or-later (#18), damit jeder das Format übernehmen kann. Die Python-Werkzeuge in `scripts/` und ihre Tests bleiben unter AGPL-3.0-or-later.
+
 ### Hinzugefügt
 
 - Ausdrücke und abgeleitete Werte wie in der prüfenden Anwendung: `Expressions.pkl` typisiert jede Art von Ausdrucksknoten, Parameter mit `kind: expression`, den Selektor `expression` und die abgeleiteten Werte `values` eines Regelsatzes. Normalisiertes JSON folgt bytegenau der Ausgabe der prüfenden Anwendung; der Binder lehnt unbekannte Arten und Felder, zu tiefe oder zu große Ausdrücke, unbekannte Konzepte und Werte, unzulässige Parameter- und Regelergebniszugriffe sowie Zyklen ab. Die goldenen Ausdrucksfixtures liegen in `tests/fixtures/expression`, das Beispiel `examples/expressions` leitet die Neigung einer Rampe ab.

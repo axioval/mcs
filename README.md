@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/axioval/mcs/actions/workflows/validate.yml/badge.svg)](https://github.com/axioval/mcs/actions/workflows/validate.yml)
 [![Pages](https://github.com/axioval/mcs/actions/workflows/pages.yml/badge.svg)](https://axioval.github.io/mcs/)
-[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GeneralPawz-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/GeneralPawz)
 
 [Documentation](https://axioval.github.io/mcs/) · [Worked DIN 276 example](https://axioval.github.io/mcs/tutorials/din-276-331/) · [Package contract](https://axioval.github.io/mcs/package-contract/) · [Roadmap](ROADMAP.md)
@@ -164,5 +164,12 @@ compatibility milestones, and unsupported capabilities are tracked in the
 
 ## License
 
-Copyright © Axioval contributors. Licensed under
-[GNU Affero General Public License v3.0 or later](LICENSE).
+Copyright © Axioval contributors.
+
+| Part | Licence |
+| --- | --- |
+| The format: schemas, examples and documentation | [Apache License 2.0](LICENSE) |
+| The Python tools in `scripts/` and their tests | [GNU Affero General Public License v3.0 or later](scripts/LICENSE) |
+
+Anyone may use, copy and build into their own products what makes up the format.
+A rule package is its authors' own work; using the schemas puts no licence on it.

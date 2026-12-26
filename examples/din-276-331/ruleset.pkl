@@ -24,7 +24,7 @@ package = new Types.PackageMetadata {
     translations { ["de"] = "Lehrbeispiele für Regelinstanzen zur DIN 276 KG 331." }
   }
   repository = "https://github.com/axioval/mcs"
-  license = "AGPL-3.0-or-later"
+  license = "Apache-2.0"
   authors { "Axioval contributors" }
 }
 

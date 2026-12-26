@@ -108,4 +108,6 @@ Keep changes reviewable and atomic. Describe:
 - migration or rollback considerations.
 
 By contributing, you agree that your contribution is licensed under
-[AGPL-3.0-or-later](https://github.com/axioval/mcs/blob/main/LICENSE).
+[Apache-2.0](https://github.com/axioval/mcs/blob/main/LICENSE), or, for
+`scripts/` and `tests/`, under
+[AGPL-3.0-or-later](https://github.com/axioval/mcs/blob/main/scripts/LICENSE).

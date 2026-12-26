@@ -102,4 +102,4 @@ Halten Sie Änderungen prüfbar und atomar. Beschreiben Sie:
 - ausgeführte Befehle und ihre echten Ergebnisse; und
 - Migrations- oder Rollback-Überlegungen.
 
-Mit einem Beitrag stimmen Sie zu, dass Ihr Beitrag unter [AGPL-3.0-or-later](https://github.com/axioval/mcs/blob/main/LICENSE) lizenziert ist.
+Mit einem Beitrag stimmen Sie zu, dass Ihr Beitrag unter [Apache-2.0](https://github.com/axioval/mcs/blob/main/LICENSE) lizenziert ist, in `scripts/` und `tests/` unter [AGPL-3.0-or-later](https://github.com/axioval/mcs/blob/main/scripts/LICENSE).

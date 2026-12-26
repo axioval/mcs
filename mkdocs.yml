@@ -1,7 +1,7 @@
 site_name: Axioval MCS
 site_description: Model Checking Specification for portable building checks
 site_url: https://axioval.github.io/mcs/
-copyright: Copyright &copy; Axioval contributors · AGPL-3.0-or-later
+copyright: Copyright &copy; Axioval contributors · Apache-2.0
 
 docs_dir: docs
 site_dir: site
