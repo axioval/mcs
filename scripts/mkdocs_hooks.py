@@ -1,9 +1,11 @@
-"""MkDocs hooks for first-class Apple Pkl syntax highlighting."""
+"""MkDocs hooks: Pkl highlighting, the generated reference and the checks of the site."""
 
 from __future__ import annotations
 
 import logging
 import re
+import shutil
+import sys
 import xml.etree.ElementTree as ET
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -23,6 +25,10 @@ from pygments.token import (
     String,
     Whitespace,
 )
+
+# MkDocs loads this file by its path, without the repository around it.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from scripts import contract, reference
 
 
 class PklLexer(RegexLexer):
@@ -353,6 +359,15 @@ def _label_task_inputs(rendered: str) -> str:
     return _TASK_LIST_ITEM.sub(add_label, rendered)
 
 
+def on_page_markdown(markdown, page, **_kwargs) -> str:
+    """Write the parts of the reference a page asks for, in its language."""
+
+    if reference.MARKER.search(markdown) is None:
+        return markdown
+    german = page.file.src_uri.endswith(".de.md")
+    return reference.filled(markdown, "de" if german else "en")
+
+
 def on_page_content(html, **_kwargs) -> str:
     """Add static accessibility names to generated task-list controls."""
 
@@ -391,17 +406,17 @@ def _verify_localized_diagram_output(
 
     pattern = re.compile(r'(?:src|srcset)="([^"]*assets/images/[^"]+\.svg)"')
     for page in sorted(german_root.rglob("*.html")):
-        for reference in pattern.findall(page.read_text(encoding="utf-8")):
+        for source in pattern.findall(page.read_text(encoding="utf-8")):
             references += 1
-            if reference.endswith(".de.svg"):
-                violations.append(f"{page.relative_to(site_dir)}: leaked {reference}")
+            if source.endswith(".de.svg"):
+                violations.append(f"{page.relative_to(site_dir)}: leaked {source}")
                 continue
-            if "://" in reference or reference.startswith("//"):
-                violations.append(f"{page.relative_to(site_dir)}: external {reference}")
+            if "://" in source or source.startswith("//"):
+                violations.append(f"{page.relative_to(site_dir)}: external {source}")
                 continue
-            target = (page.parent / reference).resolve()
+            target = (page.parent / source).resolve()
             if not target.is_relative_to(image_root) or not target.is_file():
-                violations.append(f"{page.relative_to(site_dir)}: missing {reference}")
+                violations.append(f"{page.relative_to(site_dir)}: missing {source}")
 
     source_images = source_images or (
         Path(__file__).resolve().parent.parent / "docs" / "assets" / "images"
@@ -421,8 +436,28 @@ def _verify_localized_diagram_output(
     )
 
 
+def _publish_contract(site_dir: Path) -> None:
+    """Serve the contract under its version, where its `$id`s say it lies.
+
+    `docs/contract/` keeps the contracts of earlier versions.
+    """
+
+    version = contract.format_version()
+    if (
+        Path(__file__).resolve().parent.parent / "docs" / "contract" / version
+    ).exists():
+        raise RuntimeError(
+            f"docs/contract/{version} is kept as an earlier version, but current"
+        )
+    shutil.copytree(
+        contract.CONTRACT, site_dir / "contract" / version, dirs_exist_ok=True
+    )
+
+
 def on_post_build(config, **_kwargs) -> None:
     """Fail the docs build if any Pkl fence silently falls back to plain text."""
+
+    _publish_contract(Path(config.site_dir))
 
     blocks: list[tuple[Path, bool]] = []
     for page in Path(config.site_dir).rglob("*.html"):

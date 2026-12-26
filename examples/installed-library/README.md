@@ -1,28 +1,23 @@
 # Installed template library example
 
-This rule-set package instantiates a template from a definitions package it
+A rule made from a template of `examples/template-library`, which this package
 does not carry.
 
-- `definitions.pkl` is the terminology the package carries: a wall, its
-  `IsExternal` property, and the property set qualifying it.
-- `ruleset.pkl` declares both `axioval:example.installed-library.terms` and
-  `axioval:example.template-library` in `definitionPackages`, and binds the
-  library's `boolean-property-equals` template.
-- `axioval.json` names only the carried module in `definitionEntrypoints`.
+- `definitions.pkl` holds the words it does carry: a wall and whether it is
+  external.
+- `ruleset.pkl` pins the library by id, version and digest, so the rule means
+  the same wherever it runs.
 
-A host resolves `axioval:example.template-library` from the definitions
-packages it has installed. Supply `examples/template-library`, as a package
-directory or as its `.mcs` archive, to validate, pack, and verify:
+Whoever packs or runs it needs the library at hand:
 
 ```bash
-python3 scripts/validate.py --definitions examples/template-library
-python3 scripts/mcs.py pack examples/template-library /tmp/library.mcs
-python3 scripts/mcs.py pack examples/installed-library /tmp/rules.mcs \
-  --definitions /tmp/library.mcs
-python3 scripts/mcs.py verify /tmp/rules.mcs --definitions /tmp/library.mcs
+python3 scripts/mcs.py pack examples/template-library library.mcs
+python3 scripts/mcs.py pack examples/installed-library rules.mcs \
+  --definitions library.mcs
+axioval test rules.mcs --definitions library.mcs
 ```
 
-Without the library, binding fails closed and names the unresolved ID. The
-archive never carries the library.
+Without the library, or with another version of it, the package is refused. When
+the library changes, its new version and digest go into `ruleset.pkl`.
 
-The example is deliberately non-production.
+It is a teaching example, not a rule for production.

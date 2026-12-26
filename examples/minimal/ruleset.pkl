@@ -1,50 +1,52 @@
-amends "../../schema/RuleSets.pkl"
+/// One rule: every wall states a reference.
+amends "@mcs/RuleSets.pkl"
 
-import "../../schema/Types.pkl"
-import "../../schema/Values.pkl"
-import "../../schema/Selectors.pkl"
-import "../../schema/RuleSets.pkl"
-import "../../schema/Citations.pkl"
+import "@mcs/RuleSets.pkl"
+import "@mcs/Selectors.pkl"
+import "@mcs/Values.pkl"
 
-package = new Types.PackageMetadata {
+package {
   id = "axioval:example.ruleset"
-  name = new Types.LocalizedText {
-    default = "Example ruleset"
+  name {
+    default = "Example rule set"
     translations { ["de"] = "Beispielregelsatz" }
   }
-  version = "0.1.0"
-  description = new Types.LocalizedText {
-    default = "Non-production example of a modular Axioval ruleset."
+  version = "0.2.0"
+  description {
+    default = "Non-production example of a modular Axioval rule set."
     translations { ["de"] = "Nicht produktives Beispiel eines modularen Axioval-Regelsatzes." }
   }
   repository = "https://github.com/axioval/mcs"
+  license = "Apache-2.0"
 }
 
 sources {
-  ["axioval:example.project-policy"] = new Citations.Source {
-    id = "axioval:example.project-policy"
+  ["axioval:example.project-policy"] {
     kind = "projectPolicy"
     designation = "AXV-EXAMPLE-POLICY"
-    title = new Types.LocalizedText {
+    title {
       default = "Axioval schema example policy"
       translations { ["de"] = "Axioval-Schemabeispielrichtlinie" }
     }
   }
 }
 
-definitionPackages {
-  "axioval:example.definitions"
-}
+definitionPackages { "axioval:example.definitions" }
 
-root = new RuleSets.RuleFolder {
+root {
   id = "root"
-  name = new Types.LocalizedText { default = "Example checks" }
+  name {
+    default = "Example checks"
+    translations { ["de"] = "Beispielprüfungen" }
+  }
   rules {
-    new RuleSets.RuleInstance {
+    new {
       id = "wall-reference-required"
       definitionId = "axioval:example.property-exists"
-      name = new Types.LocalizedText { default = "Walls require a reference" }
-      severity = "error"
+      name {
+        default = "Walls require a reference"
+        translations { ["de"] = "Wände brauchen eine Referenz" }
+      }
       parameters {
         ["property"] = new Values.PropertyReferenceValue {
           property = "axioval:example.ifc.reference"
@@ -53,9 +55,8 @@ root = new RuleSets.RuleFolder {
       }
       applicability = new RuleSets.Applicability {
         groups {
-          ["walls"] = new RuleSets.TargetGroup {
-            id = "walls"
-            name = new Types.LocalizedText {
+          ["walls"] {
+            name {
               default = "Walls"
               translations { ["de"] = "Wände" }
             }
@@ -66,18 +67,18 @@ root = new RuleSets.RuleFolder {
         }
       }
       requirements {
-        new RuleSets.Requirement {
+        new {
           id = "reference-required"
-          statement = new Types.LocalizedText {
+          statement {
             default = "Every selected wall has a reference."
             translations { ["de"] = "Jede ausgewählte Wand hat eine Referenz." }
           }
           targetGroups { "walls" }
           citations {
-            new Citations.Citation {
+            new {
               id = "reference-policy"
               sourceId = "axioval:example.project-policy"
-              note = new Types.LocalizedText {
+              note {
                 default = "The example policy supplies the expected state."
                 translations { ["de"] = "Die Beispielrichtlinie liefert den erwarteten Zustand." }
               }
@@ -86,15 +87,15 @@ root = new RuleSets.RuleFolder {
         }
       }
       explanatoryImages {
-        new RuleSets.ExplanatoryImage {
+        new {
           id = "wall-reference"
           path = "assets/wall-reference.svg"
           mediaType = "image/svg+xml"
-          alternativeText = new Types.LocalizedText {
+          alternativeText {
             default = "A selected wall linked to its required reference."
             translations { ["de"] = "Eine ausgewählte Wand mit ihrer erforderlichen Referenz." }
           }
-          caption = new Types.LocalizedText {
+          caption {
             default = "Applicability selects the wall; the requirement targets that group."
             translations { ["de"] = "Die Anwendbarkeit wählt die Wand aus; die Anforderung zielt auf diese Gruppe." }
           }

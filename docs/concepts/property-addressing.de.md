@@ -15,20 +15,14 @@ Ein Vokabular definiert die Eigenschaft einmal:
 
 ??? example "Quelltext oder Befehle anzeigen"
     ```pkl
-    ["axioval:example.ifc.load-bearing"] = new Definitions.PropertyDefinition {
-      id = "axioval:example.ifc.load-bearing"
-      name = new Types.LocalizedText { default = "Load bearing" }
+    ["axioval:example.ifc.load-bearing"] {
+      name { default = "Load bearing" }
       valueKind = "boolean"
-      externalNames {
-        new Definitions.ExternalName {
-          typeSystem = "https://github.com/axioval/mcs/tree/main/examples"
-          name = "axioval:example.ifc.load-bearing"
-        }
-      }
+      externalNames { ifc.name(ifc4x3.release, "LoadBearing") }
     }
     ```
 
-Die Definition ist nicht in einem Property Set verschachtelt. Ihre stabile ID kann von Selektoren, Vorlagen und Instanzen wiederverwendet werden. Ihr `ExternalName` gehört zum Beispielvokabular; die Definition bleibt daher projektlokal: `openbim.ifc` `0.2.0` enthält absichtlich keine verifizierten PSD/QTO-Vorkommen, und MCS erzeugt keinen externen IFC-Namen aus einem freien String.
+Die Definition ist nicht in einem Property Set verschachtelt. Ihre stabile ID kann von Selektoren, Vorlagen und Instanzen wiederverwendet werden. Ihre externen Namen sagen, wie jede Ausgabe eines Modellschemas sie nennt; gefunden wird eine Eigenschaft nur in Modellen einer Ausgabe, der sie zugeordnet ist.
 
 ## Lose Referenz: Die Eigenschaft zählt, der Container nicht
 
@@ -39,7 +33,7 @@ Die Definition ist nicht in einem Property Set verschachtelt. Ihre stabile ID ka
     }
     ```
 
-Ein modellspezifischer Consumer löst das projektlokale Konzept auf und durchläuft die nativen Beziehungen des Modells. Die Eigenschaft darf in jedem unterstützten Container gefunden werden.
+Ein Werkzeug löst die Eigenschaft über ihren externen Namen auf und folgt den Beziehungen des Modells. Die Eigenschaft darf in jedem unterstützten Container gefunden werden.
 
 Implementierungen müssen ein deterministisches Verhalten bei Konflikten definieren. Löst dieselbe kanonische Eigenschaft mehr als einmal zu inkompatiblen Werten auf, sollen sie einen Konflikt zurückgeben. Sie dürfen nicht stillschweigend einen Wert auswählen.
 
@@ -88,4 +82,4 @@ Er darf niemals einfach die erste gleichnamige Eigenschaft akzeptieren, auf die 
 
 In IFC ist ein Objekt über [`IfcRelDefinesByProperties`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcRelDefinesByProperties.htm) mit Eigenschaftsdefinitionen verbunden, und ein Property Set gruppiert benannte Eigenschaften. Axioval entfernt diese Beziehung nicht. Jede Anforderung kann entscheiden, ob die **Containeridentität** wesentlich ist.
 
-Die offizielle IFC-4.3.2-Dokumentation zu [`Pset_WallCommon`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/Pset_WallCommon.htm) führt sowohl `LoadBearing` als auch `IsExternal` als boolesche Einzelwert-Eigenschaften auf. Das belegt die Quellenangabe des Beispiels, ist aber kein typisiertes Paketvorkommen und berechtigt MCS nicht, eine externe IFC-Identität zu erzeugen. Diese Bindung muss ein künftiger paket-eigener Template-Katalog liefern.
+Die offizielle IFC-4.3.2-Dokumentation zu [`Pset_WallCommon`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/Pset_WallCommon.htm) führt sowohl `LoadBearing` als auch `IsExternal` als boolesche Einzelwert-Eigenschaften auf. `openbim.ifc` führt noch keine Eigenschaften auf, daher wird ein Name wie `LoadBearing` von Hand geschrieben und nicht gegen das Schema geprüft.

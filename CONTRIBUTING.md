@@ -15,9 +15,11 @@ so contributions need executable evidence, not only prose.
 
 ## Repository boundaries
 
-- `schema/` owns reusable Pkl contracts.
-- `scripts/` owns static inspection and fail-closed semantic binding.
-- `examples/` is the **only** location for concrete rule instances.
+- `contract/` states the format. Everything else follows it.
+- `conformance/` holds what a reader must accept and refuse.
+- `schema/` is written from the contract by `scripts/pkl_schema.py`; only
+  `schema/adapters/` is written by hand.
+- `examples/` and `conformance/` are the **only** places for concrete rules.
 - Production rulesets live in separate repositories.
 - IFC parsing, geometry, and checking algorithms do not belong here.
 - Axioval-owned packages receive no registry or trust privilege.
@@ -54,22 +56,31 @@ Lint and format Python changes:
     uvx ruff check scripts tests
     ```
 
-## Contract-change checklist
+## Changing the format
 
-Every meaningful schema change should include:
+Most changes start in the engine, which can do something new. In a checkout of
+`axioval/engine` beside this one, `scripts/mcs_contract.py propose ../mcs` writes
+what it has and the contract lacks into `contract/`. Then, here:
 
-- a valid Pkl example or fixture;
-- regenerated deterministic JSON snapshots;
-- at least one negative test proving the old invalid state fails closed;
-- synchronized Pkl and Python binder acceptance;
-- documentation of author and consumer behavior;
-- an `Unreleased` changelog entry; and
-- a clean strict docs build and `git diff --check`.
+1. Review the proposal. Give every new part an `x-since` with the coming format
+   version and a description; `contract/mcs.schema.de.json` holds the German one.
+2. Raise `x-version`, the `$id`s and the version in `schema/PklProject` if the
+   last version is released, and copy its contract to `docs/contract/<version>/`
+   so that it stays published.
+3. Run `scripts/pkl_schema.py`.
+4. Add conformance cases: one that uses the part, and one for each way to get it
+   wrong. `scripts/conformance.py --write` fills in versions and digests.
+5. Commit, pin the commit in the engine with `scripts/mcs_contract.py pin ../mcs`,
+   and raise the engine revision in `.github/workflows/validate.yml`.
 
-!!! note
-    If a structural Pkl field is optional, the normalized binder must accept the
-    same optionality. If the binder requires a semantic relation Pkl cannot prove
-    locally, add deterministic cross-document binding and a rejection test.
+A document that is valid stays valid: a new version only adds. What a reader
+of an older version would misread must need the new version.
+
+## Releasing
+
+Commit `docs/axioval.mcs@<version>`, which `scripts/release.sh` writes, then push
+the tag `v<version>`. The release workflow builds the Pkl package and `mcs.pyz`,
+checks them against what is committed, and publishes them.
 
 ## Property and object modeling
 

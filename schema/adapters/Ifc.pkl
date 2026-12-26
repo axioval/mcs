@@ -1,15 +1,20 @@
-/// Authoring-only lowering from package-owned IFC references to stable MCS names.
-module axioval.schema.adapters.Ifc
+/// What a release of IFC calls things, from the names `openbim.ifc` holds.
+module axioval.mcs.adapters.Ifc
 
 import "@ifc/ifc.pkl" as ifc
 
 import "../Definitions.pkl" as definitions
 
-function externalName(typeSystem_: String, name_: String): definitions.ExternalName = new definitions
-  .ExternalName {
+/// The name of an entity, such as `Ifc4x3.entity("IfcWall")`.
+function entityExternalName(reference: ifc.EntityReference): definitions.ExternalName =
+  externalName(reference.externalTypeSystem, reference.name)
+
+/// The name a release gives anything else, such as a property or a property
+/// set. `openbim.ifc` lists no properties, so it is not checked.
+function name(release: ifc.Release, name_: String): definitions.ExternalName =
+  externalName(release.externalTypeSystem, name_)
+
+function externalName(typeSystem_: String, name_: String): definitions.ExternalName = new {
   typeSystem = typeSystem_
   name = name_
 }
-
-function entityExternalName(reference: ifc.EntityReference): definitions.ExternalName =
-  externalName(reference.externalTypeSystem, reference.name)

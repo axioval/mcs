@@ -1,184 +1,92 @@
-# Sichere Annahme von Paketen
+# Sicheres Teilen
 
-Bevor ein geteiltes Paket ein Prüfwerkzeug erreicht, öffnet Axioval es durch
-eine feste Reihe von Sicherheitsstufen. Jede Stufe beantwortet eine einfache
-Frage: Sind die Dateien am richtigen Ort, lassen sie sich sicher öffnen, passen
-alle Verweise zusammen und ist das Ergebnis vollständig?
-
-Eigene und fremde Pakete durchlaufen dieselben Stufen. Der Name des Repositorys
-gibt einem Paket keine Sonderrechte.
+Ein Regelpaket entscheidet, ob ein Gebäude eine Prüfung besteht. Wer es liest, muss sich darauf verlassen können, dass es sagt, was geschrieben wurde, und dass jedes Werkzeug es gleich liest. Diese Seite ist die Vereinbarung dazu. Ein Paket von Axioval erhält weder besondere Rechte noch besonderes Vertrauen.
 
 <div class="diagram-frame" markdown>
 
-![Ein Paket wird untersucht, sicher geöffnet, vollständig geprüft und an ein kompatibles Werkzeug übergeben](assets/images/trust-path.de.svg)
+![Ein Paket wird untersucht, sicher geöffnet, vollständig geprüft und an ein passendes Werkzeug übergeben](assets/images/trust-path.de.svg)
 
 </div>
 
-## Erforderliche Dateien
+## Das Format ist Daten
 
-??? example "Quelltext oder Befehle anzeigen"
-    ```text
-    axioval.json      # statisches Erkennungsmanifest
-    PklProject        # festgelegte Pkl-Projektgrenze
-    <entry>.pkl       # von axioval.json benanntes Regelwerkmodul (nur ruleset)
-    <definition>.pkl  # eine oder mehrere von axioval.json benannte Definitionsmodule
+Das Format steht einmal, in [`contract/`](https://github.com/axioval/mcs/tree/main/contract), und alles andere folgt daraus: die Pkl-Module, die [Referenzseiten](reference/schema.md) und das, was eine Engine durchsetzt.
+
+| Datei | Inhalt |
+| --- | --- |
+| `mcs.schema.json` | die Dokumente: Regelsatz, Definitionspaket, Test |
+| `checks.json` | die Prüfungen, die eine Definition nennen kann, mit ihren Parametern |
+| `measured.json` | die Werte und Elementlisten, die eine Engine misst |
+| `relationships.json` | die Beziehungen, die ein Pfad neben denen des Modellschemas nehmen kann |
+| `manifest.schema.json` | das Manifest eines Paketordners |
+| `archive.schema.json` | die Metadaten eines `.mcs`-Archivs |
+
+Die Schemas sind JSON Schema 2020-12 mit wenigen Zusätzen: `x-since` ist die Formatversion, mit der ein Teil kam, `x-keyed-by` die Angabe, die in einer Zuordnung der Schlüssel ist, und `x-unique-by` die Angabe, die in einer Liste nie doppelt vorkommt. Jede Version steht unter `https://axioval.github.io/mcs/contract/<version>/`.
+
+## Versionen
+
+Ein Dokument nennt in `schemaVersion` die **niedrigste** Formatversion, die es braucht. Wer nichts Neues verwendet, nennt weiter die alte Version, und Werkzeuge dieser Version lesen es weiter.
+
+- Ein Leser liest jede Version bis zu seiner eigenen.
+- Eine spätere lehnt er anhand ihrer Version ab, bevor er etwas anderes ansieht, und sagt, welche Version nötig ist.
+- Er lehnt ein Dokument ab, das mehr verwendet als die genannte Version, denn ein Werkzeug dieser Version könnte es nicht lesen.
+
+## Normalform und Digest
+
+Zwei Dateien können dasselbe verschieden sagen: mit ausgeschriebener oder weggelassener Vorgabe oder in anderer Reihenfolge. Die **Normalform** eines Dokuments lässt jede Angabe weg, die `null` ist oder ihrer Vorgabe gleicht, und ist JSON nach [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785). Ihr **Digest** ist `sha256:` und der SHA-256 dieser Bytes.
+
+Der Digest benennt, was ein Dokument sagt. Eine andere Formatierung ändert ihn nicht, ein anderes Wort schon.
+
+??? example "Den Digest eines Dokuments oder Paketordners ausgeben"
+    ```bash
+    python3 mcs.pyz check my-rules
     ```
 
-Das Manifest **muss** gegen `schema/registry-manifest.schema.json` validieren. Einstiegspunkte sind repository-relative Pkl-Pfade. Absolute Pfade, `..`-Traversal, unbekannte Felder, fehlende Module und Nicht-Pkl-Einstiegspunkte sind verboten.
+## Definitionspakete
 
-## Paketarten
+Ein Regelsatz nennt jedes Definitionspaket, das seine Regeln verwenden, auf eine von zwei Arten:
 
-Das Feld `kind` des Manifests sagt, was ein Paket veröffentlicht:
+- **Mit seiner Id**, wenn er es mitliefert oder es daneben gegeben wird.
+- **Festgelegt**, mit Id, Version und Digest. Der Regelsatz prüft dann überall dasselbe und lehnt jeden anderen Inhalt ab, auch unter derselben Version.
 
-- `ruleset` nennt sein Regelwerk in `entrypoint` und die mitgelieferten Definitionsmodule in `definitionEntrypoints`. Beide Felder sind Pflicht.
-- `definitions` veröffentlicht eine Bibliothek von Definitionen, etwa Regelvorlagen, ohne Regelwerk. Es nennt seine Module in `definitionEntrypoints` und **darf kein** `entrypoint` haben. Seine Dokumente müssen sich so zusammen binden lassen, wie ein Regelwerk sie laden würde: Paket-, Vorlagen- und Begriffs-IDs sind über alle Dokumente eindeutig. `id` und `version` des Manifests müssen die Paketidentität genau eines seiner Definitionsdokumente sein.
+Ein Archiv liefert jedes Paket mit, das sein Regelsatz verwendet, oder legt es fest. Was es mitliefert, nennt der Regelsatz. Regelsätze in einem Lauf dürfen nicht verschiedene Versionen eines Pakets verwenden, und ein Leser wählt nie selbst eine von mehreren.
 
-Ein Regelwerk nennt jedes Definitionspaket, das es bindet, per ID in `definitionPackages` und bindet gegen genau die deklarierten Pakete:
-
-- jedes Definitionsdokument, das das Regelwerkpaket mitliefert, **muss** deklariert sein; ein mitgeliefertes, nicht deklariertes Paket wird abgelehnt;
-- jede deklarierte ID, die das Paket nicht mitliefert, wird aus den Definitionspaketen aufgelöst, die der Host installiert hat oder der Aufrufer bereitstellt, und zwar über die Paket-ID ihrer Definitionsdokumente. Eine ID, die auf kein Dokument oder auf mehr als eines führt, schlägt geschlossen fehl und nennt die ID;
-- ein mitgeliefertes Paket hat Vorrang vor einem bereitgestellten Paket derselben ID, und ein bereitgestelltes Paket, das das Regelwerk nicht deklariert, wird ignoriert, nicht gebunden;
-- aufgelöste Dokumente werden mit den mitgelieferten unter denselben Eindeutigkeits- und Artprüfungen gebunden, jedes mit den Ressourcen seines eigenen Pakets.
-
-Das Regelwerk lädt nie selbst Definitionen nach, und sein Archiv enthält die aufgelösten Pakete nie. `validate.py`, `mcs.py pack` und `mcs.py verify` nehmen bereitgestellte Definitionspakete mit `--definitions PATH` entgegen, wiederholbar: ein `.mcs`-Archiv, das zuerst verifiziert und abgelehnt wird, wenn seine Art nicht `definitions` ist, oder ein Paketverzeichnis mit einem `axioval.json` der Art `definitions`. `examples/installed-library` deklariert `axioval:example.template-library`, ohne es mitzuliefern, und bindet nur, wenn `examples/template-library` bereitgestellt wird.
-
-!!! warning
-    Ein Host **sollte** ein Archiv aus einer nicht vertrauenswürdigen Registry mit `verify` prüfen, bevor er es installiert. `inspect` prüft nur Struktur, Hashes und Identität; es wertet die Quelle nicht erneut aus.
-
-## Geordnete Vertrauensgrenze
-
-Die Reihenfolge ist Teil des Sicherheitsvertrags:
-
-1. `axioval.json` als nicht vertrauenswürdige statische Daten parsen;
-2. jedes Feld gegen das Manifest-JSON-Schema validieren;
-3. **alle** Regelwerk- und Definitionspfade innerhalb der Repository-Wurzel auflösen;
-4. ein kopiertes Pkl-Projekt mit leerem Cache erneut auflösen und verlangen, dass
-   seine erzeugte Abhängigkeitssperre bytegenau den eingecheckten Daten entspricht;
-5. Pkl mit lokalen Modulen, Standardbibliothek und prüfsummengebundenen
-   Paketmodulen auswerten; HTTPS-Ressourcen sind auf OpenBIM-Paketmetadaten,
-   stabile Releases und signierte Release-Asset-Hosts beschränkt. Beliebige
-   HTTPS-, Datei- und Umgebungsressourcen bleiben verboten;
-6. jedes Kandidaten-Definitionsdokument validieren;
-7. deklarierte Pakete, Quellenkataloge, Zitate, Objekttypen, Eigenschaften,
-   Property-Set-Qualifizierer, Vorlagen, Anwendbarkeitsgruppen, Anforderungen,
-   Selektoren, typisierte Parameterwerte und erklärende Bilddateien binden; ein
-   Definitionspaket bindet stattdessen seine Definitionsdokumente miteinander;
-8. doppelte, fehlende, unbekannte, widersprüchliche, fehlerhafte oder nicht unterstützte Deklarationen ablehnen; und
-9. semantisch validierte Ausgaben mit geprüften normalisierten Snapshots vergleichen.
-
-!!! danger
-    Evaluator-Ausgabe vor Schritt 6 ist **Kandidaten-JSON**, kein normalisiertes Austauschformat. Ein erfolgreicher Pkl-Prozess beweist nicht, dass ein Paket gültig ist.
-
-## Trennung von Autorenerstellung und Laufzeit
-
-Pkl-Quelltext darf Importe, lokale Werte und Hilfen für Autoren verwenden. Die Auswertung muss all dies zu deklarativen Daten absenken. Anwendungen führen nur Fähigkeiten aus, die sie bereits implementieren. Sie führen niemals vom Paket gelieferte Modellprüfungslogik aus.
-
-## Vertrag zur Eigenschaftsauflösung
-
-Eine Eigenschaftsreferenz benennt immer eine kanonische `PropertyDefinition`.
-
-- Ohne `propertySet` lösen Adapter sie über unterstützte Container hinweg auf.
-- Mit `propertySet` verlangen Adapter genau diese kanonische Containerbeziehung.
-- Mehrere inkompatible Auflösungen sind Konflikte, keine beliebigen Gewinner.
-- `referencedValueKind` muss mit der referenzierten Eigenschaftsdefinition übereinstimmen.
-
-Property-Set-Qualifizierer besitzen keine Eigenschaften und sind keine Ausführungsordner.
-
-## Selektorwerte als Parameter
-
-Eine Fähigkeit mit einem zweiten Objektbereich deklariert einen Parameter mit
-`kind = "selector"`. Die Regel bindet über
-`SelectorValues.SelectorValue` einen vollständigen Selektor. Sie darf den
-Bereich nicht auf einen rohen Typnamen oder einen ausführbaren Rückruf
-reduzieren.
-
-??? example "Selektorwertigen Parameter anzeigen"
+??? example "Eine festgelegte Bibliothek zeigen"
     ```pkl
-    import "Selectors.pkl"
-    import "SelectorValues.pkl"
-
-    parameters {
-      ["compared"] = new SelectorValues.SelectorValue {
-        value = new Selectors.AllOfSelector {
-          operands {
-            new Selectors.EntityTypeSelector {
-              objectType = "axioval:example.ifc.wall"
-            }
-          }
-        }
+    definitionPackages {
+      new RuleSets.PinnedDefinitions {
+        id = "org.example:library"
+        version = "2.1.0"
+        digest = "sha256:259dd9759d0ea96931b393adc2a44f2c254739e44b0bad76051821b4459d3e25"
       }
     }
     ```
 
-Der normalisierte Wert hat `type: "selector"` und enthält ein
-Selektorobjekt. Der Binder prüft dieses Objekt rekursiv und löst alle Objekt-
-typen und Eigenschaftskonzepte über die geladenen Definitionspakete auf.
-Unbekannte Konzepte, fehlerhafte Operanden und nicht unterstützte
-Wertkombinationen werden geschlossen abgelehnt.
+## Was ein Leser ablehnen muss
 
-## Ausdruckswerte als Parameter
+Die [Konformitätsfälle](https://github.com/axioval/mcs/tree/main/conformance) sagen es Paket für Paket, und jeder nennt, was ihn ablehnt:
 
-Eine Fähigkeit, die je Objekt einen Wert berechnet, deklariert einen Parameter
-mit `kind = "expression"`. Die Regel bindet über
-`Expressions.ExpressionValue` einen deklarativen Ausdrucksbaum; normalisiert hat
-er `type: "expression"` und den Baum als `value`. Der Baum ist Daten, niemals
-Code: Die prüfende Anwendung wertet ihn mit einer Fähigkeit aus, die sie bereits
-implementiert, und eine Anwendung ohne sie lehnt geschlossen ab.
+| Stufe | Was dafür nötig ist | Beispiel |
+| --- | --- | --- |
+| `structure` | das Schema | eine fehlende Angabe, eine zu niedrige Version |
+| `names` | die Register | ein Messwert, den es nicht gibt |
+| `meaning` | eine Engine | eine Zahl mit Text verglichen, eine unbekannte Eigenschaft |
+| `archive` | die Datei selbst | Bytes nach dem Ende, eine Datei, die niemand nennt |
 
-Der Binder prüft Struktur und Grenzen des Baums, bindet jede Eigenschaft an ein
-deklariertes Konzept oder einen Namen einer abgeleiteten Menge, jeden
-eingebetteten Selektor wie jeden Selektor, jeden `derived`-Knoten an einen Wert,
-den der Regelsatz deklariert, und jeden `parameter`- und `lookup`-Knoten an
-einen Parameter, den die Regel bindet oder vorgibt. Ein Ausdruckswert für einen
-Parameter einer anderen Art wird abgelehnt. Siehe
-[Mit Ausdrücken rechnen](expressions.de.md).
+Jeder gültige Fall nennt seine Digests. So kann eine zweite Umsetzung zeigen, dass sie dieselben Dokumente liest. Was ein Leser nicht entscheiden kann, lehnt er ab. Er rät nie und lässt nie stillschweigend etwas weg.
 
-## Vertrag für Quellenangaben
+## Daten, nie Code
 
-Jedes Regelsatz- und Definitionsdokument deklariert einen eigenen
-Quellenkatalog. Zitate müssen innerhalb dieses Katalogs aufgelöst werden.
-Definitionskomponenten, Regeln und Anforderungen dürfen Quellen direkt zitieren.
-`parameterCitations` muss nicht leere, eindeutige Parameter-IDs nennen, die
-dieselbe Regel tatsächlich bindet. Zitat-IDs sind innerhalb ihrer Regel oder
-Definitionskomponente eindeutig. Doppelte Fundstellen werden abgelehnt.
+- Eine Definition nennt eine `capability`, eine Prüfung, die eine Engine bereits hat. Ein Paket bringt nie eigene mit.
+- Ausdrücke sind endliche Bäume ohne Schleifen und Funktionen; siehe [Mit Ausdrücken rechnen](expressions.md).
+- Bilder erklären eine Regel, und keine Prüfung liest sie. Ein SVG mit Skripten, Ereignissen, Formatvorlagen oder Verweisen wird abgelehnt.
+- Tabellendateien werden als Daten gelesen. Ihr SHA-256 steht im Dokument.
+- Pkl wird ohne Zugriff auf Dateien, die Umgebung und andere Adressen als die seiner festgelegten Pakete ausgewertet.
 
-Quellen-URLs sind optional. Wenn sie vorhanden sind, müssen sie absolute
-HTTPS-URLs ohne eingebettete Zugangsdaten sein. Veröffentlichungsdaten verwenden
-gültige ISO-Formen `YYYY`, `YYYY-MM` oder `YYYY-MM-DD`. Lokalisierte Quellentitel
-und Hinweise folgen demselben geschlossen geprüften Lokalisierungsvertrag wie
-Regeltexte.
+## Quellen und Zitate
 
-Ein Zitat dokumentiert ausschließlich die Herkunft. Es darf Selektoren,
-Anforderungen, Nachweise, Ergebnisse, Rechtsstatus oder Konformitätsaussagen
-niemals verändern. Speichern Sie bibliografische Metadaten und genaue
-Fundstellen, nicht urheberrechtlich geschützten Normentext.
+Quellen und Zitate sagen, woher eine Regel stammt. Sie ändern nie, was ausgewählt, gefunden oder berichtet wird, und beanspruchen keine Rechtskraft. Halten Sie die Stelle in der Quelle fest, nicht den geschützten Text.
 
-## Bilddateien im Paket
+## Tests
 
-Erklärende Bilder sind Daten und keine ausführbaren Erweiterungen. Ihre Pfade
-müssen im Paket bleiben. Aufrufer müssen bei Regelsätzen mit Bildreferenzen die
-Paketwurzel übergeben; ohne sie lehnt der Binder solche Regelsätze ab. Er löst
-jede referenzierte Datei auf, prüft Größe, Erweiterung, deklarierten Medientyp
-und Dateisignatur und parst SVG als inertes XML. Aktive Elemente,
-Ereignisbehandler, externe Links, Dokumenttypen, Verarbeitungsanweisungen,
-Stilinhalte und fremde SVG-Inhalte werden geschlossen abgelehnt. Verbraucher
-sollen dennoch eine eigene Sandbox für Bilddekodierung und Darstellung
-verwenden.
-
-## Tabellendateien im Paket
-
-Ein `tableFile`-Wert nennt eine CSV-Datei oder eine `.xlsx`-Arbeitsmappe im
-Paket, deren Zeilen eine Tabelle füllen, und legt ihre Bytes mit einem SHA-256
-fest. Tabellendateien sind Daten und keine ausführbaren Erweiterungen: Der
-Binder benötigt wie bei Bildern die Paketwurzel, hält jeden Pfad im Paket, lehnt
-Dateien über 10.000.000 Bytes oder mit anderem Hashwert ab und übernimmt jede
-Zelle so, wie sie geschrieben ist. Formeln und Fehlerzellen in Arbeitsmappen,
-Dokumenttypen und Verarbeitungsanweisungen werden geschlossen abgelehnt.
-
-## Quell- und kompilierte Formen
-
-Pkl-Quelltext ist für die Bearbeitung maßgeblich. Eine Registry kann validiertes normalisiertes JSON zwischenspeichern, aber generierte Ausgabe allein beweist nicht, dass die Quelle sicher oder gültig ist. Cache-Schlüssel sollen die unveränderliche Quellrevision, Schemaversion, Pkl-Version und Validator-Version enthalten.
-
-## Lizenzierung und Herkunft
-
-Paketautoren wählen ihre eigene Lizenz und ihren Repository-Host. Eine Registry-Auflistung überträgt kein Eigentum und bedeutet keine Befürwortung. Axioval-eigene Pakete sind gewöhnliche Pakete, die durch dieselbe Pipeline validiert werden.
+Ein Paket kann Tests mitliefern: kleine Modelle mit den Objekten, die jede Regel finden muss, und denen, die sie nicht entscheiden kann. Wer das Paket erhält, führt sie mit `axioval test` aus und sieht, dass diese Engine so entscheidet wie die der Autorin oder des Autors. Eine Regel, die der Test nicht nennt, darf nichts finden.

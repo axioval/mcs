@@ -1,353 +1,337 @@
-module axioval.schema.Selectors
+/// Which objects are meant.
+///
+/// Written by `scripts/pkl_schema.py` from `contract/mcs.schema.json`.
+module axioval.mcs.Selectors
 
 import "Types.pkl"
 import "Values.pkl"
 
+/// One step of a relationship path:
+/// `Relationship[|Relationship...][:forward|backward|either][+]`.
+typealias RelationshipStep = String(matches(Regex(#"[^\s].*"#)))
+
+/// How a property selector compares the resolved value with its `value`.
+///
+/// `matches` is a regular expression and `like` a wildcard pattern (`*` any
+/// run, `?` one character, `\` escapes); both must match the whole value.
+/// `contains` takes a string, `oneOf` and `noneOf` a string list. The ordered
+/// operators also take a `date` or `dateTime`, compared chronologically.
+/// `exists`, `isEmpty` and `isNotEmpty` judge presence and take no value.
+///
+/// - `isEmpty`: Present, but null, blank text or a list of nothing else: the
+///   `empty` presence of `property-requirements`. An absent value is not empty.
+/// - `isNotEmpty`: Present with a value: the `not-empty` presence of
+///   `property-requirements`. An absent value is not a value.
+typealias ComparisonOperator = "equals" | "notEquals" | "lessThan" | "lessThanOrEquals" | "greaterThan" | "greaterThanOrEquals" | "matches" | "like" | "contains" | "oneOf" | "noneOf" | "exists" | "isEmpty" | "isNotEmpty"
+
+/// Which elements of a list value a property selector must hold for.
+///
+/// `all` never holds vacuously: an empty list satisfies neither quantifier, as
+/// an absent value satisfies no comparison.
+///
+/// - `any`: At least one element satisfies the comparison.
+/// - `all`: Every element satisfies it, and there is at least one.
+typealias Quantifier = "any" | "all"
+
+/// Which of the objects a `related` selector reaches must match its selector.
+///
+/// - `any`: At least one reached object matches.
+/// - `all`: Every reached object matches, and at least one is reached.
+/// - `none`: No reached object matches; holds when none is reached.
+typealias RelatedQuantifier = "any" | "all" | "none"
+
+/// How finely a comparison involving a date-time reads it.
+///
+/// Without a precision a date compares with a date and a date-time with a
+/// date-time, as instants. `day` reads every date-time as the calendar day it
+/// states in its own offset (`2026-09-27T23:30:00-05:00` is on the 27th), so a
+/// date-time can then be compared with a date, or two date-times by day.
+///
+/// - `day`: Compare calendar days only.
+typealias TemporalPrecision = "day"
+
+/// A fact about a whole source that a `source` selector compares.
+///
+/// - `fileName`: The file name the host read the source from.
+/// - `application`: The name of every application the source states wrote it.
+/// - `schema`: The schema the source declares, such as `IFC4`.
+/// - `project`: The name of the project the source describes.
+/// - `timestamp`: When the source states it was written, as written: for IFC
+///   the header's `FILE_NAME.time_stamp`.
+/// - `viewDefinition`: Every view definition the source declares it follows,
+///   such as `ReferenceView_V1.2`. Since format version 0.2.0.
+/// - `lengthUnit`: The unit lengths are stated in, such as `metre` or
+///   `millimetre`. Since format version 0.2.0.
+/// - `areaUnit`: The unit areas are stated in, such as `square metre`. Since
+///   format version 0.2.0.
+/// - `volumeUnit`: The unit volumes are stated in, such as `cubic metre`. Since
+///   format version 0.2.0.
+/// - `fileSize`: The size of the file the host read, in bytes: a whole number.
+///   Since format version 0.2.0.
+/// - `author`: Every author the source names. Since format version 0.2.0.
+/// - `organization`: Every organisation the source names as its author's. Since
+///   format version 0.2.0.
+typealias SourceField = "fileName" | "application" | "schema" | "project" | "timestamp" | "viewDefinition" | "lengthUnit" | "areaUnit" | "volumeUnit" | "fileSize" | "author" | "organization"
+
+/// A discipline name: a lowercase token of at most 64 bytes.
+typealias Discipline = String(matches(Regex(#"[a-z0-9][a-z0-9_-]{0,63}"#)))
+
+/// Which judgement of another rule a `ruleOutcome` selector selects.
+///
+/// - `passed`: Selected by the rule, and nothing found or left open about it.
+/// - `failed`: The subject of at least one of the rule's findings.
+typealias RuleOutcome = "passed" | "failed"
+
+/// Which objects are meant, tagged by `kind`.
 abstract class Selector {
   kind: String
 }
 
-/// Select every entity visible to the validation application.
+/// Every object.
 class AllSelector extends Selector {
   kind: "all" = "all"
 }
 
-/// Select entities by a reusable object-type concept.
+/// Objects of a type, with its subtypes unless `includeSubtypes` is false.
 class EntityTypeSelector extends Selector {
   kind: "entityType" = "entityType"
+
+  /// The id of the object type.
   objectType: Types.QualifiedIdentifier
+
+  /// Whether its subtypes count too.
   includeSubtypes: Boolean = true
 }
 
-/// How a property selector compares the resolved property value with `value`.
-///
-/// - `equals` and `notEquals` compare with a value of the property's kind.
-/// - `lessThan`, `lessThanOrEquals`, `greaterThan`, and `greaterThanOrEquals`
-///   order integer, number, quantity, string, date, or dateTime values; dates
-///   and date-times order chronologically.
-/// - `matches` takes a `string` regular expression that must match the whole
-///   value.
-/// - `like` takes a `string` wildcard pattern that must match the whole value:
-///   `*` matches any run of characters, `?` exactly one character, and `\`
-///   escapes the next character.
-/// - `contains` takes a `string` that must occur as a substring of the value.
-/// - `oneOf` and `noneOf` take a `stringList`; each element must be a value of
-///   the property's kind.
-/// - `exists` takes no value.
-/// - `isEmpty` holds for a value that is present but null, blank text, or a
-///   list of nothing else, and `isNotEmpty` for one present with a value; an
-///   absent value is neither. Both take no value.
-///
-/// `exists`, `isEmpty`, and `isNotEmpty` judge presence: they take no value
-/// and no quantifier, and reject `caseSensitive = false` and `trim = true`.
-typealias ComparisonOperator = "equals" | "notEquals" | "lessThan" | "lessThanOrEquals" | "greaterThan" | "greaterThanOrEquals" | "matches" | "like" | "contains" | "oneOf" | "noneOf" | "exists" | "isEmpty" | "isNotEmpty"
-
-/// How a property selector compares a list-valued property element by element.
-///
-/// - `any` holds when at least one element satisfies the comparison.
-/// - `all` holds when every element does, and never for an empty list.
-///
-/// A single value counts as a one-element list. `exists`, `isEmpty`, and
-/// `isNotEmpty` take no quantifier.
-typealias Quantifier = "any" | "all"
-
-/// How finely a property selector compares dates and date-times.
-///
-/// - `day` reads every date-time as the calendar day it states in its own
-///   offset, so a date-time then compares with a date, and two date-times
-///   compare by day.
-///
-/// Without a precision a date compares with a date, a date-time with a
-/// date-time as instants, and a date-time never with a date.
-typealias TemporalPrecision = "day"
-
-/// Select entities using a canonical property concept. `propertySet` is an
-/// optional exact container qualifier, never an ownership hierarchy.
+/// Objects by the value of a property.
 class PropertySelector extends Selector {
   kind: "property" = "property"
-  /// A property-set concept, or a reserved set such as `axioval:attributes`,
-  /// which binds to itself while `property` stays a property concept.
-  propertySet: Types.QualifiedIdentifier?
-  /// A property concept, in the reserved set `axioval:classification` the ID
-  /// of a classification of the same ruleset, or in the reserved set
-  /// `axioval:measured` a measured name such as `extent_z` or
-  /// `boundary_area;kind=IfcWall`.
-  property: String(Types.isPropertyName(propertySet, this))
+
+  /// The comparison.
   operator: ComparisonOperator
-  value: Values.ParameterValue?
-  /// `false` folds case for text comparisons: any operator comparing a
-  /// string, enum, or reference value, and `matches`, `like`, `contains`,
-  /// `oneOf`, and `noneOf`. Normalized JSON omits the default `true`; `false`
-  /// is rejected on a presence operator and on non-text comparisons.
+
+  /// The id of the property, or a name in a reserved set.
+  property: Types.NonBlankText
+
+  /// Whether text comparisons respect case; `false` folds both sides.
   caseSensitive: Boolean = true
-  /// `true` strips leading and trailing whitespace from the resolved property
-  /// value before a text comparison; `value` itself is never trimmed.
-  /// Normalized JSON omits the default `false`; `true` is rejected on a
-  /// presence operator and on non-text comparisons.
-  trim: Boolean = false
-  /// Compares a list-valued property element by element. Required for a
-  /// comparison of a `stringList` or `referenceList` property, whose `value`
-  /// is then a value of the element kind (`string` or `reference`); rejected on
-  /// a presence operator. Normalized JSON omits it when unset.
-  quantifier: Quantifier?
-  /// Compares a `date` or `dateTime` value at the given precision; rejected
-  /// with any other value and on a presence operator. With `day`, a `date` property may
-  /// be compared with a `dateTime` value and the other way round. Normalized
-  /// JSON omits it when unset.
+
+  /// How finely dates and date-times compare. `day` reads a date-time as the
+  /// calendar day it states, so it compares with a date; without it a date-time
+  /// compared with a date is not evaluated. Applies to a `date` or `dateTime`
+  /// value only.
   precision: TemporalPrecision?
+
+  /// The property set it must lie in, or a reserved set; without it, it counts
+  /// wherever it lies.
+  propertySet: Types.QualifiedIdentifier?
+
+  /// How a list value is compared: `any` element or `all` of them must satisfy
+  /// the operator. A scalar value counts as a list of one. Without it a list
+  /// value is not evaluated, never compared as a whole; `exists` takes none.
+  quantifier: Quantifier?
+
+  /// Whether a text value is trimmed of surrounding whitespace first.
+  trim: Boolean = false
+
+  /// What it is compared with; `exists`, `isEmpty` and `isNotEmpty` take none.
+  value: Values.ParameterValue?
 }
 
-/// Render a property selector without its default text-comparison flags so
-/// packages that do not set them keep byte-identical normalized JSON.
-const function normalizedPropertySelector(selector: PropertySelector): Map<String, Any> =
-  selector.toMap().filter((key, value) ->
-    value != null
-    && !(key == "caseSensitive" && value == true)
-    && !(key == "trim" && value == false)
-  )
-
-/// A non-empty XML Schema regular expression over names a source states, as
-/// IDS names property sets and properties (`Pset_.*Common`). It matches the
-/// whole name, and `^` and `$` are ordinary characters. The binder rejects
-/// invalid patterns and constructs that cannot be matched exactly:
-/// character-class subtraction, the `\i` and `\c` name escapes, and
-/// `\p{Is…}` block escapes.
-typealias NamePattern = String(!isEmpty)
-
-/// Select entities by the properties whose property-set and property names
-/// match XML Schema patterns.
+/// Objects by the properties whose set and name match XML Schema patterns, as
+/// IDS names them (`Pset_.*Common`).
 ///
-/// The patterns match the source's own names; they name no concept and are
-/// never bound through the concept catalogs. Without `propertySetPattern`
+/// A pattern matches the whole name the source states; it names no concept and
+/// is never bound through the package vocabulary. Without `propertySetPattern`
 /// every property set is searched. The selector holds when at least one
-/// property matches and the comparison holds for `matched` of them; no
-/// matching property is no match. The other fields compare each matched
-/// property's value as a property selector does.
+/// property matches and the comparison holds for `matched` of them (`any` or
+/// `all`); no matching property is no match. The other fields compare each
+/// matched property's value as a `property` selector does.
 class PropertyPatternSelector extends Selector {
   kind: "propertyPattern" = "propertyPattern"
-  /// Pattern over property-set names; every set when unset. Normalized JSON
-  /// omits it when unset.
-  propertySetPattern: NamePattern?
-  /// Pattern over property names.
-  propertyPattern: NamePattern
-  /// Which matched properties must satisfy the comparison: `any` needs one,
-  /// `all` needs every one.
+
+  /// Which matched properties must satisfy the comparison.
   matched: Quantifier
+
+  /// The comparison.
   operator: ComparisonOperator
-  value: Values.ParameterValue?
-  /// As on a property selector. Normalized JSON omits the default `true`.
+
+  /// The pattern of the property's name.
+  propertyPattern: Types.NonBlankText
+
+  /// Whether text comparisons respect case; `false` folds both sides.
   caseSensitive: Boolean = true
-  /// As on a property selector. Normalized JSON omits the default `false`.
-  trim: Boolean = false
-  /// Compares each matched list value element by element, as on a property
-  /// selector. Normalized JSON omits it when unset.
-  quantifier: Quantifier?
-  /// As on a property selector. Normalized JSON omits it when unset.
+
+  /// How finely dates and date-times compare, as in a `property` selector.
   precision: TemporalPrecision?
+
+  /// The pattern of the property set's name; any set without it.
+  propertySetPattern: Types.NonBlankText?
+
+  /// How each matched list, bounded or table value is compared.
+  quantifier: Quantifier?
+
+  /// Whether a text value is trimmed of surrounding whitespace first.
+  trim: Boolean = false
+
+  /// What it is compared with; `exists`, `isEmpty` and `isNotEmpty` take none.
+  value: Values.ParameterValue?
 }
 
-/// Render a property-pattern selector without its default text-comparison
-/// flags and unset fields, as a property selector renders.
-const function normalizedPropertyPatternSelector(
-  selector: PropertyPatternSelector
-): Map<String, Any> =
-  selector.toMap().filter((key, value) ->
-    value != null
-    && !(key == "caseSensitive" && value == true)
-    && !(key == "trim" && value == false)
-  )
-
-/// Select entities carrying a classification reference in `system`.
+/// Objects carrying a classification in `system`, as their source states it.
 ///
 /// `code` names one code exactly and `codePattern` matches codes by an XML
 /// Schema pattern over the whole code (`Ss_25_.*`), as IDS writes
 /// classification patterns; at most one of them is given. With neither, any
-/// classification in `system` matches.
+/// classification in `system` matches. `includeDescendants` also matches the
+/// codes an assignment's ancestors carry, and needs a code or a pattern.
 class ClassificationSelector extends Selector {
   kind: "classification" = "classification"
-  system: String
-  /// One code, compared exactly. Normalized JSON omits it when unset.
-  code: String(codePattern == null)?
-  /// A pattern over whole codes, validated like a property-name pattern.
-  /// Normalized JSON omits it when unset.
-  codePattern: NamePattern?
-  /// Also matches the codes an assignment's ancestors carry; needs `code` or
-  /// `codePattern`.
-  includeDescendants: Boolean(!this || code != null || codePattern != null) = false
+
+  /// The classification system, as the model states it.
+  system: Types.NonBlankText
+
+  /// The code, exactly.
+  code: Types.NonBlankText?
+
+  /// A pattern over the whole code.
+  codePattern: Types.NonBlankText?
+
+  /// Whether codes below it count too.
+  includeDescendants: Boolean = false
 }
 
-/// Render a classification selector without an unset code or code pattern, so
-/// packages that state a code keep byte-identical normalized JSON.
-const function normalizedClassificationSelector(
-  selector: ClassificationSelector
-): Map<String, Any> =
-  selector.toMap().filter((_, value) -> value != null)
-
-/// Select the objects a classification of the same ruleset assigns `class`,
+/// Objects a classification of the ruleset (`classifications`) assigns `class`,
 /// or, with `includeDescendants`, `class` or any class below it in the
 /// classification's tree.
 ///
 /// An all-match classification selects an object when any class it assigns
 /// does. An unclassified object is not selected; one whose class cannot be
-/// derived is not evaluated. The binder checks that `classification` is
-/// declared and `class` is one of its declared classes, or for a flat
-/// classification a class its rows assign, which has no descendants.
+/// derived is not evaluated. `class` is a declared class of a hierarchical
+/// classification, or a class a flat one's rows assign, which has no
+/// descendants.
 class DerivedClassSelector extends Selector {
   kind: "derivedClass" = "derivedClass"
-  classification: String(!isBlank)
-  `class`: String(!isBlank)
-  /// Normalized JSON omits the default `false`.
+
+  /// The class.
+  `class`: Types.NonBlankText
+
+  /// The id of the classification.
+  classification: Types.NonBlankText
+
+  /// Whether classes below it count too.
   includeDescendants: Boolean = false
 }
 
-/// Render a derived-class selector without the default `includeDescendants`.
-const function normalizedDerivedClassSelector(
-  selector: DerivedClassSelector
-): Map<String, Any> =
-  selector.toMap().filter((key, value) -> !(key == "includeDescendants" && value == false))
-
-/// Select the groups a grouping of the same ruleset derives: derived objects,
-/// one per group, never a model object. Only this selector reaches them, so
-/// no other selector selects a group. The binder checks that `grouping` is
-/// declared.
+/// The groups a grouping of the ruleset (`groupings`) derives: derived objects,
+/// one per group, never a model object. Only this selector reaches them, as
+/// only an `entityType` reaches resource objects.
 class DerivedGroupSelector extends Selector {
   kind: "derivedGroup" = "derivedGroup"
-  grouping: String(!isBlank)
+
+  /// The id of the grouping.
+  grouping: Types.DerivedId
 }
 
-/// A fact about a whole source that a source selector compares.
-///
-/// - `fileName` is the file name the checking application loaded the source
-///   from.
-/// - `application` is the name of every application the source states wrote
-///   it.
-/// - `schema` is the schema the source declares, such as `IFC4`.
-/// - `project` is the name of the project the source describes.
-/// - `timestamp` is when the source states it was written, as written, such
-///   as the header's `FILE_NAME.time_stamp` in IFC.
-typealias SourceField = "fileName" | "application" | "schema" | "project" | "timestamp"
-
-/// Select the objects of the sources whose metadata `field` satisfies the
-/// comparison, such as the application that wrote a model.
-///
-/// Source metadata is not an object fact: every object of a source matches or
-/// none does. The field compares as a property selector's text value does. A
-/// field holding several values needs `quantifier`, one the source states
-/// empty matches nothing, and one the application never obtained is not evaluated,
-/// never a non-match.
-class SourceSelector extends Selector {
-  kind: "source" = "source"
-  field: SourceField
-  operator: ComparisonOperator
-  value: Values.ParameterValue?
-  /// As on a property selector. Normalized JSON omits the default `true`.
-  caseSensitive: Boolean = true
-  /// As on a property selector. Normalized JSON omits the default `false`.
-  trim: Boolean = false
-  /// Compares a field holding several values value by value, as on a property
-  /// selector. Normalized JSON omits it when unset.
-  quantifier: Quantifier?
-}
-
-/// Render a source selector without its default text-comparison flags and
-/// unset fields, as a property selector renders.
-const function normalizedSourceSelector(selector: SourceSelector): Map<String, Any> =
-  selector.toMap().filter((key, value) ->
-    value != null
-    && !(key == "caseSensitive" && value == true)
-    && !(key == "trim" && value == false)
-  )
-
-/// A discipline name: 1 to 64 lowercase ASCII letters, digits, `-`, or `_`,
-/// starting with a letter or digit. No vocabulary is fixed; names compare
-/// exactly.
-typealias DisciplineToken = String(matches(Regex("[a-z0-9][a-z0-9_-]{0,63}")))
-
-/// Select the objects of every source that declares the discipline `value`.
-///
-/// A discipline belongs to a source, not to an object, so every object of a
-/// source matches or none does. The checking application declares each
-/// source's discipline; an object whose source declares none is not
-/// evaluated, never a non-match.
-class DisciplineSelector extends Selector {
-  kind: "discipline" = "discipline"
-  value: DisciplineToken
-}
-
-/// Which judgement of another rule a rule-outcome selector selects.
-///
-/// - `passed` holds for an object the rule selected and reported nothing about.
-/// - `failed` holds for an object that is the subject of one of its findings.
-typealias RuleOutcome = "passed" | "failed"
-
-/// Select objects by how another rule of the same ruleset judged them.
-///
-/// `rule` is the ID of a rule instance of the same ruleset, also a disabled
-/// one, never the rule the selector belongs to; rules must not depend on one
-/// another's outcomes in a cycle. An object the other rule left not evaluated,
-/// or could not decide whether it selected, is not evaluated, never a match or
-/// a non-match. The checking application runs `rule` first.
-class RuleOutcomeSelector extends Selector {
-  kind: "ruleOutcome" = "ruleOutcome"
-  rule: Types.Identifier
-  outcome: RuleOutcome
-}
-
+/// Objects every operand selects.
 class AllOfSelector extends Selector {
   kind: "allOf" = "allOf"
-  operands: Listing<Selector>(length > 0)
+  operands: Listing<Selector>(!isEmpty)
 }
 
+/// Objects some operand selects.
 class AnyOfSelector extends Selector {
   kind: "anyOf" = "anyOf"
-  operands: Listing<Selector>(length > 0)
+  operands: Listing<Selector>(!isEmpty)
 }
 
+/// Objects the operand does not select.
 class NotSelector extends Selector {
   kind: "not" = "not"
   operand: Selector
 }
 
-/// How a related selector tests the objects its `path` reaches.
+/// Objects by the objects a relationship `path` reaches from them.
 ///
-/// - `any` holds when at least one reached object matches.
-/// - `all` holds when every reached object matches and at least one is reached.
-/// - `none` holds when no reached object matches, also when none is reached.
-typealias RelatedQuantifier = "any" | "all" | "none"
-
-/// Select an object by the objects a relationship `path` reaches from it.
-///
-/// Each step is `Relationship` or `Relationship:direction`, where direction is
-/// `forward` (the default), `backward`, or `either`, optionally followed by `+`
-/// to take the step one or more times (`IfcRelAggregates:backward+`). A step may
-/// name several relationships separated by `|`, with one direction after the
-/// last applying to all, and takes any of them, mixing them along a chain
-/// (`IfcRelFillsElement|IfcRelVoidsElement:backward+`); no relationship is named
-/// twice and none states a direction of its own. The steps
-/// are walked one after another and never reach the object itself. Relationship names are the
-/// source's own names, not concepts, while the nested `selector` names concepts
-/// like any other selector. A step may also name a relationship the checking
-/// application derives, `axioval:derived.<name>` with optional `;key=value`
-/// tolerances (`axioval:derived.adjacent-space;reach=1`), a direction, and `+`,
-/// or the relationship from each member of a grouping of the same ruleset to
-/// its group, `axioval:derived.group;by=<grouping>`, whose `backward` direction
-/// reaches a group's members, or a relation of the same ruleset,
-/// `axioval:derived.relation;id=<relation>`, from each from-object to the
-/// to-objects it is paired with, whose `backward` direction runs from a
-/// to-object to its from-objects.
+/// Each step is `Relationship` or `Relationship:direction` (`forward`, the
+/// default, `backward` or `either`), walked one after another; a step ending in
+/// `+` is taken one or more times, reaching every object along the
+/// relationship's chain. A step may name several relationships separated by
+/// `|`, with one direction after the last applying to all
+/// (`IfcRelFillsElement|IfcRelVoidsElement:backward+`); it takes any of them,
+/// mixing them along a chain. The reached objects are tested against `selector`
+/// under `quantifier`.
 class RelatedSelector extends Selector {
   kind: "related" = "related"
-  /// Relationship steps walked in order from the selected object.
-  path: Listing<String(!isEmpty)>(length > 0)
-  /// How the reached objects are tested against `selector`. Normalized JSON
-  /// omits the default `any`.
-  quantifier: RelatedQuantifier = "any"
-  /// The selector each reached object is tested against.
+
+  /// The steps, walked one after another.
+  path: Listing<RelationshipStep>(!isEmpty)
+
+  /// What the reached objects are tested against.
   selector: Selector
+
+  /// Which reached objects must match; `any` is the default.
+  quantifier: RelatedQuantifier = "any"
 }
 
-/// Render a related selector without its default quantifier so packages that
-/// do not set it keep byte-identical normalized JSON. The nested selector is
-/// still rendered through the renderer's converters.
-const function normalizedRelatedSelector(selector: RelatedSelector): Map<String, Any> =
-  selector.toMap().filter((key, value) -> !(key == "quantifier" && value == "any"))
+/// Objects of the sources the host declared to play `value`, such as
+/// `structure`.
+///
+/// A discipline is source metadata, not an object fact: every object of a
+/// source matches or none does. An object whose source declares no discipline
+/// is not evaluated, never a non-match, so a discipline-scoped rule cannot pass
+/// vacuously over a model nobody classified.
+class DisciplineSelector extends Selector {
+  kind: "discipline" = "discipline"
+
+  /// The discipline.
+  value: Discipline
+}
+
+/// Objects of the sources whose metadata `field` satisfies the comparison, such
+/// as the application that wrote a model.
+///
+/// Source metadata is not an object fact: every object of a source matches or
+/// none does. A field compares as a property selector's value does: one holding
+/// several values (a model written by two applications) needs `quantifier`, and
+/// one the source states it lacks matches nothing, as an absent property does.
+/// A source whose field was never read is not evaluated, never a non-match.
+class SourceSelector extends Selector {
+  kind: "source" = "source"
+
+  /// What is compared.
+  field: SourceField
+
+  /// The comparison.
+  operator: ComparisonOperator
+
+  /// Whether text comparisons respect case; `false` folds both sides.
+  caseSensitive: Boolean = true
+
+  /// How a field holding several values is compared.
+  quantifier: Quantifier?
+
+  /// Whether a text value is trimmed of surrounding whitespace first.
+  trim: Boolean = false
+
+  /// What it is compared with; `exists`, `isEmpty` and `isNotEmpty` take none.
+  value: Values.ParameterValue?
+}
+
+/// Objects by how another rule of the same ruleset judged them.
+///
+/// `passed` holds for an object the rule `rule` selected and reported nothing
+/// about; `failed` for an object it reported a finding about. An object the
+/// other rule left not evaluated, or could not decide whether it selected, is
+/// not evaluated, never a match or a non-match; so is every object of a source
+/// or project the other rule reported about as a whole. `rule` runs first;
+/// rules that wait for each other are refused.
+class RuleOutcomeSelector extends Selector {
+  kind: "ruleOutcome" = "ruleOutcome"
+
+  /// The judgement selected.
+  outcome: RuleOutcome
+
+  /// The id of the other rule.
+  rule: Types.Identifier
+}

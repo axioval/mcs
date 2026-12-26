@@ -1,37 +1,35 @@
-amends "../../schema/RuleSets.pkl"
+/// Pipes that keep their distance from walls.
+amends "@mcs/RuleSets.pkl"
 
-import "../../schema/RuleSets.pkl"
-import "../../schema/Selectors.pkl"
-import "../../schema/SelectorValues.pkl"
-import "../../schema/Types.pkl"
-import "../../schema/Values.pkl"
+import "@mcs/RuleSets.pkl"
+import "@mcs/Selectors.pkl"
+import "@mcs/SelectorValues.pkl"
+import "@mcs/Values.pkl"
 
-package = new Types.PackageMetadata {
+package {
   id = "axioval:example.geometry-clearance"
-  name = new Types.LocalizedText { default = "IFC wall-to-pipe clearance" }
-  version = "0.1.0"
-  description = new Types.LocalizedText {
-    default = "Instructional rule using openbim.ifc names and the engine's clearance capability."
-  }
+  name { default = "IFC wall-to-pipe clearance" }
+  version = "0.2.0"
+  description { default = "Instructional rule for a check an engine measures geometry for." }
   repository = "https://github.com/axioval/mcs"
+  license = "Apache-2.0"
 }
 
-definitionPackages {
-  "axioval:example.geometry-clearance-definitions"
-}
+definitionPackages { "axioval:example.geometry-clearance-definitions" }
 
-root = new RuleSets.RuleFolder {
+root {
   id = "root"
-  name = new Types.LocalizedText { default = "Geometry checks" }
+  name { default = "Geometry checks" }
   rules {
-    new RuleSets.RuleInstance {
+    new {
       id = "wall-to-pipe-clearance"
       definitionId = "axioval:example.geometry.component-clearance"
-      name = new Types.LocalizedText { default = "Pipe segments keep 200 mm clear of walls" }
-      severity = "error"
+      name { default = "Pipe segments keep 200 mm clear of walls" }
       parameters {
         ["sides"] = new Values.StringListValue { value { "left"; "right" } }
-        ["front_axis"] = new Values.StringValue { value = "forward" }
+        // These segments run along their own X axis, so left and right of it
+        // are the sides of the pipe.
+        ["front_axis"] = new Values.StringValue { value = "right" }
         ["width_mode"] = new Values.StringValue { value = "component_plus" }
         ["width"] = new Values.QuantityValue { value = 0; unit = "mm" }
         ["depth"] = new Values.QuantityValue { value = 200; unit = "mm" }
@@ -39,16 +37,13 @@ root = new RuleSets.RuleFolder {
         ["height"] = new Values.QuantityValue { value = 0; unit = "mm" }
         ["height_reference"] = new Values.StringValue { value = "bottom" }
         ["obstacles"] = new SelectorValues.SelectorValue {
-          value = new Selectors.EntityTypeSelector {
-            objectType = "axioval:example.ifc.wall"
-          }
+          value = new Selectors.EntityTypeSelector { objectType = "axioval:example.ifc.wall" }
         }
       }
       applicability = new RuleSets.Applicability {
         groups {
-          ["pipes"] = new RuleSets.TargetGroup {
-            id = "pipes"
-            name = new Types.LocalizedText { default = "Pipe segments" }
+          ["pipes"] {
+            name { default = "Pipe segments" }
             selector = new Selectors.EntityTypeSelector {
               objectType = "axioval:example.ifc.pipe-segment"
             }
@@ -56,11 +51,10 @@ root = new RuleSets.RuleFolder {
         }
       }
       requirements {
-        new RuleSets.Requirement {
+        new {
           id = "minimum-clearance"
-          statement = new Types.LocalizedText {
-            default =
-              "On its left and right, a volume 200 mm deep and as wide and high as the segment is free of walls."
+          statement {
+            default = "On its left and right, a volume 200 mm deep and as wide and high as the segment is free of walls."
           }
           targetGroups { "pipes" }
         }

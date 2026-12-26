@@ -1,0 +1,14 @@
+/// An external wall, an internal one, and one that does not say.
+amends "@mcs/Tests.pkl"
+
+id = "walls"
+name { default = "Walls and whether they are external" }
+models { new { path = "models/walls.ifc" } }
+expect {
+  ["walls-are-external"] {
+    failed {
+      "3a3gUOBX5iibsEdAuKefLQ"  // Internal wall
+      "0JC7KXeqvaHXod72RCjvPJ"  // Wall that does not say
+    }
+  }
+}

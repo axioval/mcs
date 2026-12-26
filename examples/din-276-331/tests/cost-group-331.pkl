@@ -1,0 +1,15 @@
+/// Three objects of cost group 331, and a wall of another one, which no rule
+/// looks at.
+amends "@mcs/Tests.pkl"
+
+id = "cost-group-331"
+name { default = "Objects of cost group 331" }
+models { new { path = "models/cost-group-331.ifc" } }
+expect {
+  ["kg331-is-wall"] {
+    failed { "1KLvkaE9CeCm0kjO2Ov$2h" }  // Wall modelled as a proxy
+  }
+  ["kg331-load-bearing"] {
+    failed { "2HB1VcbudpXXYv1SWVttBw" }  // Wall that bears no load
+  }
+}

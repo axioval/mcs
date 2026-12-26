@@ -9,41 +9,29 @@ Axioval soll Validierungsanforderungen portabel machen, ohne Pakete ausführbar 
 
 Diese Roadmap beschreibt eine Absicht, keine Kompatibilitätsgarantie. Inhalte von Meilensteinen können sich verschieben, wenn Konformitätstests fehlende Grundlagen aufdecken.
 
-## Jetzt: Vertrauenswürdige Grundlage für Autoren (`0.1.x`)
+## Jetzt: Ein Format, einmal festgehalten (`0.2.x`)
 
-- [x] Typisierte Pkl-Autorenmodule und deterministisches normalisiertes JSON.
-- [x] Statische Manifestprüfung zuerst und auf das Repository begrenzte Auswertung.
-- [x] Fail-closed Bindung von Paket, Definition, Parameter, Selektor und Snapshot.
-- [x] Wiederverwendbares Objekt-/Eigenschaftsvokabular mit externen Schemanamen.
-- [x] Optionale genaue Qualifizierung eines Eigenschaftscontainers.
-- [x] Umfangreiche öffentliche Dokumentation und ein vollständiges Tutorial vom Vokabular zur Instanz.
-- [ ] Unveränderliches `v0.1.0` nach externer Prüfung durch Verbraucher veröffentlichen.
+- [x] Das Format als Daten: ein Vertrag, aus dem alles andere entsteht.
+- [x] Eine Konformitätssuite mit angenommenen und abgelehnten Paketen und Archiven.
+- [x] Formatversionen, eine Normalform und Digests.
+- [x] Definitionspakete, festgelegt nach Version und Inhalt.
+- [x] Die Schemas als versioniertes Pkl-Paket und Archive, die kein Pkl brauchen.
+- [x] Tests, die ein Paket mitliefert.
+- [ ] Eine Bibliothek mit Vorlagen für jede Prüfung und Regelwerke, die sie verwenden.
 
-## Als Nächstes: Governance portabler Fähigkeiten (`0.2.x`)
+## Danach: Austausch und Auffinden (`0.3.x`)
 
-- Registry für Fähigkeiten mit stabilen semantischen Verträgen und Konformitätsvektoren definieren, nicht mit Engine-Implementierungen.
-- Deterministischen Austausch von Diagnosen und Ergebnissen spezifizieren.
-- Einheiten-/Mengensystem-IDs und Umrechnungsverträge ergänzen.
-- Konflikt-, fehlende, nicht unterstützte und ungültige Informationszustände ausdrücklich definieren.
-- Abhängigkeitsidentitäten, Prüfsummen und Sperrdaten für Pakete ergänzen.
-- Migrationswerkzeuge für normalisierte Schemaänderungen veröffentlichen.
-
-## Danach: Ökosystem und Registry (`0.3.x`)
-
-- Einreichungs- und Entdeckungsabläufe für `axioval/registry` starten.
-- Unveränderliche Repository-Revisionen in isolierten Workern validieren.
-- Signierte Validierungsnachweise und normalisierte Artefakt-Hashes veröffentlichen.
-- Deklarierte Fähigkeitsunterstützung von Anwendungen indizieren.
-- Paket-Kompatibilitätsmatrizen ohne eigentumsbasiertes Vertrauen ergänzen.
-- Externe Vokabularpakete unterstützen, die viele Regelwerke gemeinsam verwenden.
+- Ein Verzeichnis veröffentlichter Pakete in `axioval/registry`, nach Id, Version und Digest.
+- Ein Austauschformat für Ergebnisse und Diagnosen.
+- Signierte Angaben dazu, wer ein Archiv veröffentlicht hat.
+- Externe Vokabularpakete, die viele Regelsätze gemeinsam verwenden.
 
 ## Stabiler Vertrag (`1.0.0`)
 
 Ein Release `1.0.0` erfordert:
 
-- dokumentierte Regeln für Schemaversion-Aushandlung und Migration;
 - mehrere unabhängige Paketautoren und Verbraucher von Prüf-Engines;
-- eine öffentliche Konformitätssuite mit fail-closed negativen Vektoren;
+- eine zweite Umsetzung, die die Konformitätssuite besteht;
 - stabile Fähigkeiten- und Diagnosesemantik;
 - reproduzierbare Paketvalidierung; und
 - eine ausdrückliche Verfalls- und Sicherheitsreaktionspolitik.

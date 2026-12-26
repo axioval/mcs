@@ -28,9 +28,8 @@ the expression as `value`.
 
 ??? example "Show an expression rule template"
     ```pkl
-    ["requirement"] = new Definitions.ParameterDefinition {
-      id = "requirement"
-      name = new Types.LocalizedText { default = "Requirement" }
+    ["requirement"] {
+      name { default = "Requirement" }
       kind = "expression"
     }
     ```
@@ -46,15 +45,16 @@ for it instead of its rendered form.
 | truth | `not`, `and`, `or`, `implies`, `xor`, `isDefined`, `isUndefined` |
 | comparison | `compare`, `between`, `oneOf`, `noneOf` |
 | choice | `if`, `coalesce` |
-| arithmetic | `add`, `subtract`, `multiply`, `divide`, `negate`, `abs`, `min`, `max`, `round`, `floor`, `ceil`, `sqrt`, `inUnit` |
+| arithmetic | `add`, `subtract`, `multiply`, `divide`, `negate`, `abs`, `min`, `max`, `round`, `floor`, `ceil`, `sqrt`, `power`, `exp`, `ln`, `log10`, `inUnit` |
 | angles and slopes | `sin`, `cos`, `tan`, `atan2`, `convertSlope` |
 | members | `aggregate`, `argmin`, `argmax`, `pairs`, `previous`, `next` |
 | other rules | `ruleOutcome`, `selected`, `findingCount`, `deviation` |
-| text | `concat`, `length`, `lower`, `upper`, `trim` |
+| text | `concat`, `length`, `lower`, `upper`, `trim`, `extract`, `toNumber` |
+| dates | `daysBetween`, `addMonths` |
 
 - A `literal` holds one scalar value in its parameter value form: `boolean`,
   `integer`, `number`, `quantity`, `string`, `enum`, `date`, or `dateTime`.
-  Numbers are finite. `Expressions.EnumLiteralValue` writes an enumeration
+  Numbers are finite. `Values.EnumValue` writes an enumeration
   value as a source states it, such as `NOTDEFINED`.
 - A `property` names a property concept, with an optional exact `propertySet`,
   or a name of a derived set: `axioval:measured`, `axioval:classification`,
@@ -80,6 +80,14 @@ for it instead of its rendered form.
   `step` of the operand's unit to its multiples, as a norm prescribes the
   direction: `ceil(4.2, 1)` is 5 parking spaces, `floor(0.987 m, 0.01 m)` is
   `0.98 m`.
+- `power` raises a number, or a quantity to an exponent that leaves whole unit
+  exponents, such as the square of a length. `exp`, `ln` and `log10` take plain
+  numbers.
+- `extract` takes the part of a text that the one group of its `pattern`
+  matches, `null` where the pattern does not match, and `toNumber` reads a text
+  as the number it states: together they read `1.25` out of `R 1.25 m`.
+- `daysBetween` counts whole days between two dates or two date-times, and
+  `addMonths` moves one by calendar months.
 - `inUnit` restates its `operand` in a written `unit` of the same dimension,
   such as `mm`, `cm`, or `%`: the same value, shown in that unit. A `sum`
   over no member is zero in its members' unit.
@@ -88,7 +96,7 @@ for it instead of its rendered form.
   `path`, the derived `group` of a grouping, a `selector`, or a `measured`
   member list of the engine's measured registry, such as `steps` or
   `layers;spaces=IfcSpace`, its parameters checked as a
-  [measured value's](reference/schema.md#measured-values). An optional `where`
+  [measured value's](reference/measured.md). An optional `where`
   selector filters the members, and `value` is evaluated for each; a count
   takes no `value`, every
   other function needs one. Inside the `value` of an aggregate over measured
@@ -222,7 +230,7 @@ and `clamp` applies to both keys.
     }
     ```
 
-The binder requires the table to be a `table` parameter the rule binds or
+The table has to be a `table` parameter the rule binds or
 defaults, every named column to be one of its columns, an interpolated key
 column to be an `integer`, `number`, or `quantity` column, and the `column`
 read to be one too when any key is interpolated. The checking application
@@ -346,7 +354,7 @@ the range holding it.
     }
     ```
 
-The binder requires the catalogue to be declared, `column` to be one of its
+The catalogue has to be declared, `column` to be one of its
 columns other than its key column, which names the entries, and `at` exactly
 when the catalogue states ranges. The checking application checks that `key`
 is a text and `at` a number in the ranges' unit.
@@ -384,7 +392,7 @@ rule runs.
     ```pkl
     values {
       ["slope_percent"] {
-        name = new Types.LocalizedText { default = "Slope in percent" }
+        name { default = "Slope in percent" }
         expression = new Expressions.ConvertSlopeExpression {
           operand = new Expressions.DivideExpression {
             left = new Expressions.PropertyExpression {
@@ -437,30 +445,12 @@ parameters.
     }
     ```
 
-## Normalized JSON
+## What is refused
 
-Normalized JSON writes each node's fields in the order the checking application
-writes them, its `label` last, and omits unset fields, the defaults `true`
-of `caseSensitive`, `lowInclusive`, and `highInclusive`, and the defaults
-`false` of `clamp`, `interpolateRow`, and `interpolateColumn`. A lookup's
-`keys` are ordered by column ID. A `floor` or `ceil` without a `step` and a
-ruleset without `values` render byte-identically.
-
-The repository keeps the checking application's golden expression fixtures,
-one per kind, in `tests/fixtures/expression` with a Pkl module authoring each.
-Every module must render its fixture byte for byte. Every fixture must also
-bind as a rule's expression parameter, in a package declaring the `ex:`
-concepts it names, and come back from a packed `.mcs` file unchanged, byte for
-byte in the transport's canonical form: sorted keys and compact separators,
-the form `.mcs` stores normalized JSON in.
-
-## What the binder refuses
-
-Pkl checks each node's shape. The binder then refuses, among others:
+Pkl checks each node's shape. An engine then refuses, among others:
 
 - an unknown `kind` or field, an empty operand list or `branches`, a blank
-  `label` or name, a literal that is not one finite scalar value, and a stated
-  default flag;
+  `label` or name, and a literal that is not one finite scalar value;
 - an expression nesting deeper than 64 levels, holding more than 2,048 nodes,
   or nesting aggregates, `argmin`, `argmax`, and `pairs` more than two deep
   within one another's `value`, `by`, or `where`;

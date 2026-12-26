@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axioval.github.io/mcs/contract/0.2.0/manifest.schema.json",
+  "title": "MCS package folder",
+  "description": "`axioval.json`: which files of a folder hold the documents of a rule package. What the package is called, its version and its licence are stated once, in the documents.",
+  "x-version": "0.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifestVersion"
+  ],
+  "properties": {
+    "$schema": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Where this schema lies, for editors."
+    },
+    "manifestVersion": {
+      "const": "0.2.0",
+      "description": "The version of this format the manifest is written for."
+    },
+    "ruleset": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DocumentPath"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The rule set. A package without one is a library of definitions."
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DocumentPath"
+      },
+      "uniqueItems": true,
+      "default": [],
+      "description": "The definition packages the package carries. A library is named by its first."
+    }
+  },
+  "$defs": {
+    "DocumentPath": {
+      "type": "string",
+      "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*/)*[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(?:pkl|json)$",
+      "description": "A document in the folder: a Pkl module that evaluates to it, or its JSON."
+    }
+  }
+}

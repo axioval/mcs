@@ -4,9 +4,66 @@ All notable changes to Axioval MCS are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 package/schema compatibility follows [Semantic Versioning](https://semver.org/)
-once a release is tagged. The current `0.1.0` contract is pre-stable.
+once a release is tagged.
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-26
+
+### The format
+
+- **The format is data** (#19). `contract/` states it: one JSON Schema of the
+  documents, and registries of the checks, measured values and relationships
+  with their parameters and texts. The Pkl modules and the reference pages are
+  written from it, and the engine enforces it. The Python binder that stated the
+  same a second time is gone.
+- **A conformance suite** (#16, #19): 758 packages and 76 archives a reader must
+  accept or refuse, with the digest of every valid document.
+- **Format versions** (#21). `schemaVersion` is the lowest version a document
+  needs. Everything engine 0.11.0 reads is 0.1.0 and stays valid. Version 0.2.0
+  adds pinned packages, package tests, the expressions `power`, `exp`, `ln`,
+  `log10`, `extract`, `toNumber`, `daysBetween` and `addMonths`, more facts of a
+  `source` selector, and several measured values and member lists.
+- **Normal form and digest** (#20). Members at their default may be written out;
+  they say nothing and change no digest.
+- **Pinned definition packages** (#20): a rule set names a library by id, version
+  and digest and accepts no other content.
+- **Tests in packages** (#24): models with the objects each rule must find.
+- Relaxed: `unitDimension` is optional and may be a plain name such as `length`;
+  a folder may share a rule's id; ranges may use different units of one
+  dimension.
+
+### Archives
+
+- **Layout 0.2.0** (#22). The normalized documents are the package, and Pkl
+  sources are optional. The files documents name lie under `files/`, readme and
+  licence under `about/`, tests under `tests/`. Readers still read layout 0.1.0.
+
+### Authoring
+
+- **The Pkl package `axioval.mcs`** (#23): depend on
+  `package://axioval.github.io/mcs/axioval.mcs@0.2.0` instead of copying the
+  schemas. An entry takes its `id` from its key.
+- **The tool `mcs`** replaces `validate.py` and the old `mcs.py`: `check`, `pack`,
+  `verify` and `inspect`, one file `mcs.pyz` in the release. Documents may be
+  JSON. What a package means is checked by the engine.
+- The manifest `axioval.json` names only the files: `ruleset` and `definitions`.
+- Removed: `Expressions.EnumLiteralValue` (use `Values.EnumValue`), the
+  `normalized...` helper functions, and the geometry adapter, whose names no
+  engine knew.
+- The examples are mapped to real IFC names and carry tests.
+
+### Licence
+
+- The schemas, examples and documentation are licensed under Apache-2.0 instead
+  of AGPL-3.0-or-later (#18), so that anyone can adopt the format. The Python
+  tools in `scripts/` and their tests stay under AGPL-3.0-or-later.
+
+### On the way to 0.2.0
+
+The entries below were written while the format was still stated by the Pkl
+modules and a Python binder. What they say of the format holds; the files they
+name may be gone.
 
 ### Added
 

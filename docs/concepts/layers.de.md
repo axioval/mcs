@@ -44,20 +44,17 @@ Eine `RuleDefinition` deklariert:
 
 ??? example "Quelltext oder Befehle anzeigen"
     ```pkl
-    ["axioval:example.boolean-property-equals"] = new Definitions.RuleDefinition {
-      id = "axioval:example.boolean-property-equals"
+    ["axioval:example.boolean-property-equals"] {
       capability = "axioval:capability.property-value-equals"
-      name = new Types.LocalizedText { default = "Boolean property equals" }
+      name { default = "Boolean property equals" }
       parameters {
-        ["property"] = new Definitions.ParameterDefinition {
-          id = "property"
-          name = new Types.LocalizedText { default = "Property" }
+        ["property"] {
+          name { default = "Property" }
           kind = "propertyReference"
           referencedValueKind = "boolean"
         }
-        ["expected"] = new Definitions.ParameterDefinition {
-          id = "expected"
-          name = new Types.LocalizedText { default = "Expected" }
+        ["expected"] {
+          name { default = "Expected" }
           kind = "boolean"
         }
       }
@@ -66,7 +63,7 @@ Eine `RuleDefinition` deklariert:
 
 `referencedValueKind` schließt eine subtile Typlücke: Diese boolesche Vorlage kann nicht an eine Zeichenketten-Eigenschaft gebunden werden.
 
-Eine Vorlage kann außerdem einen Parameter mit `fixed = true` festlegen. Jede Instanz übernimmt dann seinen `defaultValue` und darf keinen eigenen angeben, sodass Pakete auf derselben Vorlage dasselbe prüfen. Wer einen festgelegten Parameter ändern will, forkt die Definition; siehe die [Schemareferenz](../reference/schema.de.md#ruledefinition).
+Eine Vorlage kann außerdem einen Parameter mit `fixed = true` festlegen. Jede Instanz übernimmt dann seinen `defaultValue` und darf keinen eigenen angeben, sodass Pakete auf derselben Vorlage dasselbe prüfen. Wer einen festgelegten Parameter ändern will, forkt die Definition; siehe die [Schemareferenz](../reference/schema.md#ruledefinition).
 
 ## 3. Instanz
 
@@ -80,9 +77,9 @@ externe Regelwerk-Repositories. Dieses Schema-Repository enthält sie nur unter
 
 ## 4. Paket und Normalisierung
 
-`axioval.json` identifiziert das Paket und jeden Definitions-Einstiegspunkt statisch. Erst nachdem alle Einstiegspunkte im Repository bleiben und jedes Kandidaten-JSON semantisch gebunden wurde, wird die Ausgabe zum normalisierten Austauschformat.
+Ein Paket ist ein Ordner mit seinen Dokumenten, benannt in `axioval.json`, oder ein `.mcs`-Archiv davon. Die Dokumente sind deklaratives JSON in einer Normalform. Ob in Pkl, als JSON oder in einem Editor geschrieben: Derselbe Inhalt ergibt dieselben Bytes und denselben Digest.
 
-Ein Paket der Art `ruleset` liefert ein Regelwerk; ein Paket der Art `definitions` veröffentlicht nur Definitionen, etwa eine Bibliothek von Regelvorlagen. Ein Regelwerk nennt die Definitionspakete, die es bindet, per ID, und ein Host löst sie aus den installierten Definitionspaketen auf.
+Ein Paket mit Regelsatz liefert Regeln; eines ohne ist eine Bibliothek von Definitionen, etwa von Regelvorlagen. Ein Regelsatz liefert die verwendeten Definitionspakete mit oder legt sie mit Version und Digest fest, damit er überall dasselbe prüft. Siehe [Sicheres Teilen](../package-contract.md).
 
 <div class="diagram-frame" markdown>
 

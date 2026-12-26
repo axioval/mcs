@@ -1,13 +1,12 @@
-module axioval.schema.SelectorValues
+/// A selector as the value of a parameter.
+///
+/// Written by `scripts/pkl_schema.py` from `contract/mcs.schema.json`.
+module axioval.mcs.SelectorValues
 
 import "Selectors.pkl"
 import "Values.pkl"
 
-/// A full source-neutral selector carried as a rule parameter.
-///
-/// Keep this extension separate from `Values.pkl`: selectors already consume
-/// scalar parameter values for property predicates, so importing selectors
-/// back into that module would create a schema cycle.
+/// A second set of objects.
 class SelectorValue extends Values.ParameterValue {
   type: "selector" = "selector"
   value: Selectors.Selector

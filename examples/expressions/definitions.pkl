@@ -1,122 +1,83 @@
-amends "../../schema/Definitions.pkl"
+/// A ramp with its rise and run, and a template that checks an expression.
+amends "@mcs/Definitions.pkl"
 
-import "../../schema/Definitions.pkl"
-import "../../schema/Types.pkl"
+import "@ifc/versions/Ifc4x3.pkl" as ifc4x3
+import "@mcs/adapters/Ifc.pkl" as ifc
 
-package = new Types.PackageMetadata {
+package {
   id = "axioval:example.expression-definitions"
-  name = new Types.LocalizedText {
+  name {
     default = "Expression example definitions"
     translations { ["de"] = "Definitionen des Ausdrucksbeispiels" }
   }
-  version = "0.1.0"
-  description = new Types.LocalizedText {
+  version = "0.2.0"
+  description {
     default = "Non-production terminology for a ramp computed with expressions."
     translations { ["de"] = "Nicht produktive Terminologie für eine mit Ausdrücken berechnete Rampe." }
   }
   repository = "https://github.com/axioval/mcs"
+  license = "Apache-2.0"
 }
 
 objectTypes {
-  ["axioval:example.expressions.ramp"] = new Definitions.ObjectTypeDefinition {
-    id = "axioval:example.expressions.ramp"
-    name = new Types.LocalizedText {
-      default = "Ramp"
-      translations { ["de"] = "Rampe" }
+  ["axioval:example.expressions.ramp"] {
+    name {
+      default = "Ramp flight"
+      translations { ["de"] = "Rampenlauf" }
     }
-    externalNames {
-      new Definitions.ExternalName {
-        typeSystem = "https://github.com/axioval/mcs/tree/main/examples"
-        name = "axioval:example.expressions.ramp"
-      }
-    }
+    externalNames { ifc.entityExternalName(ifc4x3.entity("IfcRampFlight")) }
   }
 }
 
 properties {
-  ["axioval:example.expressions.rise"] = new Definitions.PropertyDefinition {
-    id = "axioval:example.expressions.rise"
-    name = new Types.LocalizedText {
+  ["axioval:example.expressions.rise"] {
+    name {
       default = "Rise"
       translations { ["de"] = "Steigungshöhe" }
     }
     valueKind = "quantity"
-    unitDimension = "https://qudt.org/vocab/quantitykind/Length"
-    externalNames {
-      new Definitions.ExternalName {
-        typeSystem = "https://github.com/axioval/mcs/tree/main/examples"
-        name = "axioval:example.expressions.rise"
-      }
-    }
+    unitDimension = "length"
+    externalNames { ifc.name(ifc4x3.release, "Rise") }
   }
-  ["axioval:example.expressions.run"] = new Definitions.PropertyDefinition {
-    id = "axioval:example.expressions.run"
-    name = new Types.LocalizedText {
+  ["axioval:example.expressions.run"] {
+    name {
       default = "Run"
       translations { ["de"] = "Lauflänge" }
     }
     valueKind = "quantity"
-    unitDimension = "https://qudt.org/vocab/quantitykind/Length"
-    externalNames {
-      new Definitions.ExternalName {
-        typeSystem = "https://github.com/axioval/mcs/tree/main/examples"
-        name = "axioval:example.expressions.run"
-      }
-    }
+    unitDimension = "length"
+    externalNames { ifc.name(ifc4x3.release, "Run") }
   }
 }
 
 definitions {
-  ["axioval:example.expression-requirement"] = new Definitions.RuleDefinition {
-    id = "axioval:example.expression-requirement"
-    name = new Types.LocalizedText {
+  ["axioval:example.expression-requirement"] {
+    name {
       default = "Expression requirement"
       translations { ["de"] = "Ausdrucksanforderung" }
     }
-    description = new Types.LocalizedText {
+    description {
       default = "Holds for every selected object whose requirement, a truth, holds."
       translations { ["de"] = "Gilt für jedes ausgewählte Objekt, dessen Anforderung, ein Wahrheitswert, gilt." }
     }
     capability = "axioval:capability.expression"
     parameters {
-      ["requirement"] = new Definitions.ParameterDefinition {
-        id = "requirement"
-        name = new Types.LocalizedText {
+      ["requirement"] {
+        name {
           default = "Requirement"
           translations { ["de"] = "Anforderung" }
         }
         kind = "expression"
       }
-      ["maximum_slope"] = new Definitions.ParameterDefinition {
-        id = "maximum_slope"
-        name = new Types.LocalizedText {
+      // The template's own parameter, which its requirement may read.
+      ["maximum_slope"] {
+        name {
           default = "Steepest slope in percent"
           translations { ["de"] = "Größte Neigung in Prozent" }
         }
         kind = "number"
       }
-      ["deviation"] = new Definitions.ParameterDefinition {
-        id = "deviation"
-        name = new Types.LocalizedText {
-          default = "Deviation"
-          translations { ["de"] = "Abweichung" }
-        }
-        kind = "expression"
-        required = false
-      }
-      ["message"] = new Definitions.ParameterDefinition {
-        id = "message"
-        name = new Types.LocalizedText {
-          default = "Message"
-          translations { ["de"] = "Meldung" }
-        }
-        kind = "string"
-        required = false
-      }
     }
-    tags {
-      "example"
-      "expression"
-    }
+    tags { "example"; "expression" }
   }
 }

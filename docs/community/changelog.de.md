@@ -7,15 +7,41 @@ hide:
 
 Alle wichtigen Änderungen an Axioval MCS werden hier dokumentiert.
 
-Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Paket- und Schemakompatibilität folgt nach einem Release [Semantic Versioning](https://semver.org/). Der aktuelle Vertrag `0.1.0` ist noch nicht stabil.
+Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Paket- und Schemakompatibilität folgt nach einem Release [Semantic Versioning](https://semver.org/).
 
 ## [Unveröffentlicht]
+
+## [0.2.0] - 2026-12-26
+
+### Das Format
+
+- **Das Format ist Daten** (#19). `contract/` hält es fest: ein JSON-Schema der Dokumente und Register der Prüfungen, Messwerte und Beziehungen mit Parametern und Texten. Pkl-Module und Referenzseiten entstehen daraus, und die Engine setzt es durch. Der Python-Binder, der dasselbe ein zweites Mal sagte, entfällt.
+- **Eine Konformitätssuite** (#16, #19): 758 Pakete und 76 Archive, die ein Leser annehmen oder ablehnen muss, mit dem Digest jedes gültigen Dokuments.
+- **Formatversionen** (#21). `schemaVersion` ist die niedrigste Version, die ein Dokument braucht. Alles, was Engine 0.11.0 liest, ist 0.1.0 und bleibt gültig. Version 0.2.0 ergänzt festgelegte Pakete, Tests in Paketen, die Ausdrücke `power`, `exp`, `ln`, `log10`, `extract`, `toNumber`, `daysBetween` und `addMonths`, weitere Angaben des Selektors `source` und mehrere Messwerte und Elementlisten.
+- **Normalform und Digest** (#20). Vorgaben dürfen ausgeschrieben werden; sie sagen nichts und ändern keinen Digest.
+- **Festgelegte Definitionspakete** (#20): Ein Regelsatz nennt eine Bibliothek mit Id, Version und Digest und nimmt keinen anderen Inhalt an.
+- **Tests in Paketen** (#24): Modelle mit den Objekten, die jede Regel finden muss.
+- Gelockert: `unitDimension` ist optional und darf ein einfacher Name wie `length` sein; ein Ordner darf die Id einer Regel haben; Bereiche dürfen verschiedene Einheiten einer Dimension verwenden.
+
+### Archive
+
+- **Aufbau 0.2.0** (#22). Die normalisierten Dokumente sind das Paket, Pkl-Quelltexte sind freiwillig. Genannte Dateien liegen unter `files/`, Liesmich und Lizenz unter `about/`, Tests unter `tests/`. Leser lesen weiter den Aufbau 0.1.0.
+
+### Erstellen
+
+- **Das Pkl-Paket `axioval.mcs`** (#23): `package://axioval.github.io/mcs/axioval.mcs@0.2.0` einbinden, statt die Schemas zu kopieren. Ein Eintrag übernimmt seine `id` aus seinem Schlüssel.
+- **Das Werkzeug `mcs`** ersetzt `validate.py` und das alte `mcs.py`: `check`, `pack`, `verify` und `inspect`, als eine Datei `mcs.pyz` in der Veröffentlichung. Dokumente dürfen JSON sein. Was ein Paket bedeutet, prüft die Engine.
+- Das Manifest `axioval.json` nennt nur noch die Dateien: `ruleset` und `definitions`.
+- Entfallen: `Expressions.EnumLiteralValue` (stattdessen `Values.EnumValue`), die Hilfsfunktionen `normalized...` und der Geometrieadapter, dessen Namen keine Engine kannte.
+- Die Beispiele sind echten IFC-Namen zugeordnet und enthalten Tests.
 
 ### Lizenz
 
 - Schemas, Beispiele und Dokumentation stehen unter Apache-2.0 statt AGPL-3.0-or-later (#18), damit jeder das Format übernehmen kann. Die Python-Werkzeuge in `scripts/` und ihre Tests bleiben unter AGPL-3.0-or-later.
 
-### Hinzugefügt
+### Auf dem Weg zu 0.2.0
+
+Die folgenden Einträge entstanden, als das Format noch in den Pkl-Modulen und einem Python-Binder stand. Was sie über das Format sagen, gilt; die genannten Dateien gibt es teils nicht mehr.
 
 - Ausdrücke und abgeleitete Werte wie in der prüfenden Anwendung: `Expressions.pkl` typisiert jede Art von Ausdrucksknoten, Parameter mit `kind: expression`, den Selektor `expression` und die abgeleiteten Werte `values` eines Regelsatzes. Normalisiertes JSON folgt bytegenau der Ausgabe der prüfenden Anwendung; der Binder lehnt unbekannte Arten und Felder, zu tiefe oder zu große Ausdrücke, unbekannte Konzepte und Werte, unzulässige Parameter- und Regelergebniszugriffe sowie Zyklen ab. Die goldenen Ausdrucksfixtures liegen in `tests/fixtures/expression`, das Beispiel `examples/expressions` leitet die Neigung einer Rampe ab.
 - Dokumentationsseite mit MkDocs Material und GitHub-Pages-Bereitstellung.

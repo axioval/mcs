@@ -1,158 +1,237 @@
-module axioval.schema.Definitions
+/// A definition package: amend this module to write one.
+///
+/// Written by `scripts/pkl_schema.py` from `contract/mcs.schema.json`.
+module axioval.mcs.Definitions
 
+import "Citations.pkl"
 import "Types.pkl"
 import "Values.pkl"
-import "Selectors.pkl"
-import "Citations.pkl"
-import "Expressions.pkl"
 
-/// The kind of a rule parameter. An `expression` parameter takes an
-/// `Expressions.ExpressionValue`, which the capability evaluates per object.
-typealias ParameterKind = "string" | "boolean" | "integer" | "number" | "quantity" | "enum" | "reference" | "objectTypeReference" | "propertyReference" | "selector" | "expression" | "stringList" | "referenceList" | "table" | "date" | "dateTime"
+/// The kind of value a parameter takes.
+///
+/// - `date`: An ISO 8601 calendar date.
+/// - `dateTime`: An ISO 8601 date-time with a UTC offset.
+/// - `expression`: An expression; the check states the type its value must
+///   have.
+/// - `table`: Rows of typed cells; the definition declares the columns.
+typealias ParameterKind = "string" | "boolean" | "integer" | "number" | "quantity" | "enum" | "reference" | "objectTypeReference" | "propertyReference" | "selector" | "stringList" | "referenceList" | "date" | "dateTime" | "expression" | "table"
+
+/// The kind of value a property states.
+///
+/// - `date`: An ISO 8601 calendar date.
+/// - `dateTime`: An ISO 8601 date-time with a UTC offset.
 typealias PropertyValueKind = "string" | "boolean" | "integer" | "number" | "quantity" | "enum" | "reference" | "stringList" | "referenceList" | "date" | "dateTime"
 
-/// One external-schema name for a canonical property or container concept.
+/// What one release of a model schema calls a concept.
+///
+/// `typeSystem` is the identity of one release of the schema, for example
+/// `https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4`. A concept is
+/// found only in models of exactly that release.
 class ExternalName {
+  /// The name the schema uses, such as `IfcWall`.
+  name: Types.NonBlankText
+
+  /// The schema release that uses it.
   typeSystem: Types.QualifiedIdentifier
-  name: String
 }
 
-/// A reusable external object type such as IFC's IfcWall.
+/// A reusable object type, such as a wall, and what the model schemas call it.
 class ObjectTypeDefinition {
+  /// What the model schemas call it, one name for each release.
+  externalNames: Listing<ExternalName>(!isEmpty, isDistinctBy((it) -> it.typeSystem))
+
+  /// Its id.
   id: Types.QualifiedIdentifier
+
+  /// Its name.
   name: Types.LocalizedText
+
+  /// Where it comes from. Citations never change a result.
+  citations: Listing<Citations.Citation>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// What it is, in more words.
   description: Types.LocalizedText?
-  externalNames: Listing<ExternalName>(length > 0)
-  citations: Listing<Citations.Citation> = new {}
 }
 
-/// A reusable semantic property. It is not owned by any property set.
+/// A reusable property and what the model schemas call it. It belongs to no
+/// property set.
 class PropertyDefinition {
+  /// What the model schemas call it, one name for each release.
+  externalNames: Listing<ExternalName>(!isEmpty, isDistinctBy((it) -> it.typeSystem))
+
+  /// Its id.
   id: Types.QualifiedIdentifier
+
+  /// Its name.
   name: Types.LocalizedText
-  description: Types.LocalizedText?
+
+  /// The kind of value it states.
   valueKind: PropertyValueKind
-  unitDimension: Types.QualifiedIdentifier?
-  externalNames: Listing<ExternalName>(length > 0)
-  citations: Listing<Citations.Citation> = new {}
-}
 
-/// A reusable external container qualifier. This does not own properties;
-/// rules opt into exact membership by referencing it explicitly.
-class PropertySetDefinition {
-  id: Types.QualifiedIdentifier
-  name: Types.LocalizedText
+  /// Where it comes from. Citations never change a result.
+  citations: Listing<Citations.Citation>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// What it is, in more words.
   description: Types.LocalizedText?
-  externalNames: Listing<ExternalName>(length > 0)
-  citations: Listing<Citations.Citation> = new {}
+
+  /// The dimension of a `quantity`: `length`, `area`, `volume`, `plane_angle`,
+  /// `level`, a unit such as `W/(m2.K)`, or a QUDT quantity kind. Without it the
+  /// dimension is known only when a value is read.
+  unitDimension: Types.NonBlankText?
 }
 
-/// The kind of every cell in one table column. A `textPattern` cell is a
-/// `Values.StringValue` holding a whole-value wildcard pattern: `*` any run of
-/// characters, `?` one character, and a backslash escapes the next character.
-/// A `date` cell is a `Values.DateValue` and a `dateTime` cell a
-/// `Values.DateTimeValue`, checked like any date or date-time literal.
-typealias ColumnKind = "string" | "textPattern" | "number" | "quantity" | "integer" | "boolean" | "selector" | "reference" | "date" | "dateTime"
+/// A reusable container of properties, such as a property set of a model
+/// schema. It does not own properties: a rule names it only where the exact
+/// place matters.
+class PropertySetDefinition {
+  /// What the model schemas call it, one name for each release.
+  externalNames: Listing<ExternalName>(!isEmpty, isDistinctBy((it) -> it.typeSystem))
+
+  /// Its id.
+  id: Types.QualifiedIdentifier
+
+  /// Its name.
+  name: Types.LocalizedText
+
+  /// Where it comes from. Citations never change a result.
+  citations: Listing<Citations.Citation>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
+}
 
 /// One named, typed column of a `table` parameter.
 class TableColumn {
+  /// Its id.
   id: Types.Identifier
+
+  /// The kind of its cells.
+  kind: Values.ColumnKind
+
+  /// Its name.
   name: Types.LocalizedText
+
+  /// What it is, in more words.
   description: Types.LocalizedText?
-  kind: ColumnKind
+
   /// Whether every row must carry a cell in this column.
   required: Boolean = true
-  /// Required for, and only valid on, a `quantity` column.
-  unitDimension: String?
+
+  /// The dimension of a `quantity` column.
+  unitDimension: Types.NonBlankText?
 }
 
+/// One parameter of a rule definition.
 class ParameterDefinition {
+  /// Its id.
   id: Types.Identifier
-  name: Types.LocalizedText
-  description: Types.LocalizedText?
+
+  /// The kind of value it takes.
   kind: ParameterKind
-  /// For `propertyReference`, optionally constrain the referenced property's value kind.
-  referencedValueKind: PropertyValueKind?
-  /// Whether every rule instance needs a value for this parameter. A
-  /// `defaultValue` provides one, so an instance may leave a required parameter
-  /// with a default unstated; only a required parameter without one must be
-  /// stated. A rule definition declares its capability's whole parameter
-  /// signature, each parameter with the capability's `required` flag.
-  required: Boolean = true
+
+  /// Its name.
+  name: Types.LocalizedText
+
+  /// The values a rule may state; empty allows any.
+  allowedValues: Listing<Values.ParameterValue>(isDistinct) = new {}
+
+  /// Where it comes from. Citations never change a result.
+  citations: Listing<Citations.Citation>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// The columns of a `table` parameter, in the order they are shown; no other
+  /// kind has any.
+  columns: Listing<TableColumn>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// The value a rule takes that states none.
   defaultValue: Values.ParameterValue?
-  /// The template fixes this parameter: instances take `defaultValue` and may
-  /// not state their own. Changing it means forking the definition. A fixed
-  /// parameter requires a `defaultValue`, which binds it and so satisfies
-  /// `required`. Normalized JSON omits it when `false`.
-  `fixed`: Boolean(implies(defaultValue != null)) = false
-  allowedValues: Listing<Values.ParameterValue> = new {}
-  unitDimension: String?
-  citations: Listing<Citations.Citation> = new {}
-  /// The columns of a `table` parameter, in presentation order. Required for,
-  /// and only valid on, `kind = "table"`; omitted from normalized JSON otherwise.
-  columns: Listing<TableColumn>(!isEmpty, isDistinctBy((it) -> it.id))?
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
+
+  /// Whether the definition fixes this parameter: every rule takes `defaultValue`
+  /// and may not state its own, so changing it means writing another definition.
+  /// A fixed parameter has a default, which binds it whatever `required` says.
+  `fixed`: Boolean = false
+
+  /// The value kind a referenced property must have; for `propertyReference`
+  /// only.
+  referencedValueKind: PropertyValueKind?
+
+  /// Whether a rule needs a value for it. A default provides one.
+  required: Boolean = true
+
+  /// The dimension of a `quantity`, as a property's.
+  unitDimension: Types.NonBlankText?
 }
 
-/// Render a parameter definition without a false `fixed`, so packages that
-/// fix nothing keep byte-identical normalized JSON.
-const function normalizedParameterDefinition(
-  parameter: ParameterDefinition
-): Map<String, Any> =
-  parameter.toMap().filter((key, value) ->
-    value != null && !(key == "fixed" && value == false)
-  )
-
-/// Declares a rule template. `capability` is the stable semantic operation that
-/// an application must implement; it is not executable code supplied by the
-/// ruleset package.
+/// A template: a check an engine knows, with its parameters.
 class RuleDefinition {
-  id: Types.QualifiedIdentifier
-  name: Types.LocalizedText
-  description: Types.LocalizedText?
+  /// The check an engine runs. A package never brings its own code.
   capability: Types.QualifiedIdentifier
-  parameters: Mapping<String, ParameterDefinition>(
-    toMap().every((key, value) -> key == value.id)
-  ) = new {}
-  citations: Listing<Citations.Citation> = new {}
+
+  /// Its id.
+  id: Types.QualifiedIdentifier
+
+  /// Its name.
+  name: Types.LocalizedText
+
+  /// Where it comes from. Citations never change a result.
+  citations: Listing<Citations.Citation>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
+
+  /// The parameters, by id.
+  parameters: Mapping<Types.Identifier, ParameterDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+    default { key ->
+      id = key
+    }
+  }
+
+  /// Words to find it by.
   tags: Listing<String> = new {}
 }
 
-/// Terminology package (TBox-like): definitions only, no rule instances.
-schemaVersion: String = Types.schemaVersion
-package: Types.PackageMetadata
-sources: Mapping<String, Citations.Source>(
-  toMap().every((key, value) -> key == value.id)
-) = new {}
-objectTypes: Mapping<String, ObjectTypeDefinition>(
-  toMap().every((key, value) -> key == value.id)
-) = new {}
-properties: Mapping<String, PropertyDefinition>(
-  toMap().every((key, value) -> key == value.id)
-) = new {}
-propertySets: Mapping<String, PropertySetDefinition>(
-  toMap().every((key, value) -> key == value.id)
-) = new {}
-definitions: Mapping<String, RuleDefinition>(
-  toMap().every((key, value) -> key == value.id)
-) = new {}
+// Rule definitions, their parameters and the object types, properties and
+// property sets they name.
 
-output {
-  renderer {
-    // Omit a false parameter `fixed`, defaulted property-, property-pattern-,
-    // and source-selector flags,
-    // related-selector quantifiers, unset classification codes, and unset or
-    // defaulted expression fields from normalized JSON.
-    converters {
-      [Expressions.Expression] = (it) -> Expressions.normalizedExpression(it)
-      [ParameterDefinition] = (it) -> normalizedParameterDefinition(it)
-      [Selectors.PropertySelector] = (it) -> Selectors.normalizedPropertySelector(it)
-      [Selectors.PropertyPatternSelector] = (it) ->
-        Selectors.normalizedPropertyPatternSelector(it)
-      [Selectors.RelatedSelector] = (it) -> Selectors.normalizedRelatedSelector(it)
-      [Selectors.ClassificationSelector] = (it) ->
-        Selectors.normalizedClassificationSelector(it)
-      [Selectors.SourceSelector] = (it) -> Selectors.normalizedSourceSelector(it)
-      [Selectors.DerivedClassSelector] = (it) -> Selectors.normalizedDerivedClassSelector(it)
-    }
+/// What the package is.
+package: Types.PackageMetadata
+
+/// The lowest version of this format the document needs.
+schemaVersion: Types.FormatVersion = "0.1.0"
+
+/// The rule definitions, by id.
+definitions: Mapping<Types.QualifiedIdentifier, RuleDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
+  }
+}
+
+/// The object types, by id.
+objectTypes: Mapping<Types.QualifiedIdentifier, ObjectTypeDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
+  }
+}
+
+/// The properties, by id.
+properties: Mapping<Types.QualifiedIdentifier, PropertyDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
+  }
+}
+
+/// The property sets, by id.
+propertySets: Mapping<Types.QualifiedIdentifier, PropertySetDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
+  }
+}
+
+/// The sources citations name, by id.
+sources: Mapping<Types.QualifiedIdentifier, Citations.Source>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
   }
 }

@@ -1,0 +1,54 @@
+/// A test of a rule set package: amend this module to write one.
+///
+/// Written by `scripts/pkl_schema.py` from `contract/mcs.schema.json`.
+module axioval.mcs.Tests
+
+import "Selectors.pkl"
+import "Types.pkl"
+
+/// A model of a `PackageTest`.
+///
+/// Since format version 0.2.0.
+class TestModel {
+  /// Its file, relative to the package's `tests` folder.
+  path: Types.PackagePath
+
+  /// The discipline it plays, for rules that select by one.
+  discipline: Selectors.Discipline?
+}
+
+/// What a `PackageTest` expects of one rule.
+///
+/// An object is named by the id it has outside the model file, such as an IFC
+/// `GlobalId`. An outcome about a whole model is named by the model's `path`,
+/// and one about all of them together by `project`.
+///
+/// Since format version 0.2.0.
+class TestExpectation {
+  /// Exactly the objects the rule finds something about.
+  failed: Listing<Types.NonBlankText>(isDistinct) = new {}
+
+  /// Exactly the objects it cannot decide.
+  notEvaluated: Listing<Types.NonBlankText>(isDistinct) = new {}
+}
+
+// Models with the outcome expected of each rule of the ruleset package
+// carrying them.
+
+/// Its id.
+id: Types.Identifier
+
+/// The models checked, together as one project.
+models: Listing<TestModel>(!isEmpty)
+
+/// Its name.
+name: Types.LocalizedText
+
+/// The lowest version of this format the document needs.
+schemaVersion: Types.FormatVersion = "0.2.0"
+
+/// What it is, in more words.
+description: Types.LocalizedText?
+
+/// The outcome expected of each rule, by its id.
+expect: Mapping<Types.Identifier, TestExpectation> = new {}

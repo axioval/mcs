@@ -16,9 +16,10 @@ Vielen Dank, dass Sie den herstellerneutralen Vertrag für Erstellung und Austau
 
 ## Repository-Grenzen
 
-- `schema/` besitzt wiederverwendbare Pkl-Verträge.
-- `scripts/` besitzt statische Prüfung und fail-closed semantisches Binden.
-- `examples/` ist der **einzige** Ort für konkrete Regelinstanzen.
+- `contract/` hält das Format fest. Alles andere folgt ihm.
+- `conformance/` enthält, was ein Leser annehmen und ablehnen muss.
+- `schema/` entsteht mit `scripts/pkl_schema.py` aus dem Vertrag; nur `schema/adapters/` ist von Hand geschrieben.
+- `examples/` und `conformance/` sind die **einzigen** Orte für konkrete Regeln.
 - Produktive Regelwerke liegen in getrennten Repositories.
 - IFC-Parsing, Geometrie und Prüfalgorithmen gehören nicht hierher.
 - Axioval-eigene Pakete erhalten kein Registry- oder Vertrauensprivileg.
@@ -55,20 +56,21 @@ Python-Änderungen linten und formatieren:
     uvx ruff check scripts tests
     ```
 
-## Checkliste für Vertragsänderungen
+## Das Format ändern
 
-Jede wesentliche Schemaänderung sollte enthalten:
+Die meisten Änderungen beginnen in der Engine, die etwas Neues kann. In einem Arbeitsverzeichnis von `axioval/engine` neben diesem schreibt `scripts/mcs_contract.py propose ../mcs` nach `contract/`, was sie hat und dem Vertrag fehlt. Danach hier:
 
-- ein gültiges Pkl-Beispiel oder Fixture;
-- neu erzeugte deterministische JSON-Snapshots;
-- mindestens einen negativen Test, der beweist, dass der alte ungültige Zustand fail-closed fehlschlägt;
-- synchronisierte Annahme durch Pkl und Python-Binder;
-- Dokumentation des Verhaltens für Autoren und Verbraucher;
-- einen `Unreleased`-Eintrag im Changelog; und
-- einen sauberen strengen Dokumentationsbuild und `git diff --check`.
+1. Prüfen Sie den Vorschlag. Geben Sie jedem neuen Teil ein `x-since` mit der kommenden Formatversion und eine Beschreibung; die deutsche steht in `contract/mcs.schema.de.json`.
+2. Erhöhen Sie `x-version`, die `$id`s und die Version in `schema/PklProject`, falls die letzte Version veröffentlicht ist, und kopieren Sie deren Vertrag nach `docs/contract/<version>/`, damit er veröffentlicht bleibt.
+3. Führen Sie `scripts/pkl_schema.py` aus.
+4. Ergänzen Sie Konformitätsfälle: einen, der den Teil verwendet, und einen je Art, es falsch zu machen. `scripts/conformance.py --write` trägt Versionen und Digests ein.
+5. Committen Sie, legen Sie den Commit in der Engine mit `scripts/mcs_contract.py pin ../mcs` fest und erhöhen Sie den Stand der Engine in `.github/workflows/validate.yml`.
 
-!!! note
-    Ist ein strukturelles Pkl-Feld optional, muss der normalisierte Binder dieselbe Optionalität akzeptieren. Erfordert der Binder eine semantische Beziehung, die Pkl nicht lokal beweisen kann, ergänzen Sie deterministisches dokumentübergreifendes Binden und einen Ablehnungstest.
+Ein gültiges Dokument bleibt gültig: Eine neue Version fügt nur hinzu. Was ein Leser einer älteren Version falsch verstünde, muss die neue Version verlangen.
+
+## Veröffentlichen
+
+Committen Sie `docs/axioval.mcs@<version>`, das `scripts/release.sh` schreibt, und pushen Sie dann das Tag `v<version>`. Der Workflow baut das Pkl-Paket und `mcs.pyz`, vergleicht sie mit dem Committeten und veröffentlicht sie.
 
 ## Modellierung von Eigenschaften und Objekten
 

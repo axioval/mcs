@@ -30,9 +30,8 @@ bindet ihn mit `Expressions.ExpressionValue`; normalisiert lautet er
 
 ??? example "Regelvorlage mit Ausdruck anzeigen"
     ```pkl
-    ["requirement"] = new Definitions.ParameterDefinition {
-      id = "requirement"
-      name = new Types.LocalizedText { default = "Anforderung" }
+    ["requirement"] {
+      name { default = "Anforderung" }
       kind = "expression"
     }
     ```
@@ -48,15 +47,16 @@ ihn statt seiner ausgeschriebenen Form nennen.
 | Wahrheit | `not`, `and`, `or`, `implies`, `xor`, `isDefined`, `isUndefined` |
 | Vergleich | `compare`, `between`, `oneOf`, `noneOf` |
 | Auswahl | `if`, `coalesce` |
-| Arithmetik | `add`, `subtract`, `multiply`, `divide`, `negate`, `abs`, `min`, `max`, `round`, `floor`, `ceil`, `sqrt`, `inUnit` |
+| Arithmetik | `add`, `subtract`, `multiply`, `divide`, `negate`, `abs`, `min`, `max`, `round`, `floor`, `ceil`, `sqrt`, `power`, `exp`, `ln`, `log10`, `inUnit` |
 | Winkel und Neigungen | `sin`, `cos`, `tan`, `atan2`, `convertSlope` |
 | Mitglieder | `aggregate`, `argmin`, `argmax`, `pairs`, `previous`, `next` |
 | andere Regeln | `ruleOutcome`, `selected`, `findingCount`, `deviation` |
-| Text | `concat`, `length`, `lower`, `upper`, `trim` |
+| Text | `concat`, `length`, `lower`, `upper`, `trim`, `extract`, `toNumber` |
+| Datum | `daysBetween`, `addMonths` |
 
 - Ein `literal` enthält einen skalaren Wert in seiner Parameterwertform:
   `boolean`, `integer`, `number`, `quantity`, `string`, `enum`, `date` oder
-  `dateTime`. Zahlen sind endlich. `Expressions.EnumLiteralValue` schreibt
+  `dateTime`. Zahlen sind endlich. `Values.EnumValue` schreibt
   einen Aufzählungswert so, wie eine Quelle ihn angibt, etwa `NOTDEFINED`.
 - Ein `property` nennt ein Eigenschaftskonzept mit optionalem genauen
   `propertySet` oder einen Namen einer abgeleiteten Menge: `axioval:measured`,
@@ -85,6 +85,14 @@ ihn statt seiner ausgeschriebenen Form nennen.
   optionalen Schrittweite `step` in der Einheit des Operanden auf deren
   Vielfache, wie eine Norm die Richtung vorschreibt: `ceil(4.2, 1)` sind 5
   Stellplätze, `floor(0.987 m, 0.01 m)` ist `0.98 m`.
+- `power` potenziert eine Zahl oder eine Größe mit einem Exponenten, der ganze
+  Einheitenexponenten ergibt, etwa das Quadrat einer Länge. `exp`, `ln` und
+  `log10` nehmen reine Zahlen.
+- `extract` nimmt den Teil eines Textes, auf den die eine Gruppe von `pattern`
+  passt, `null`, wo das Muster nicht passt, und `toNumber` liest einen Text als
+  die Zahl, die er angibt: Zusammen lesen sie `1.25` aus `R 1.25 m`.
+- `daysBetween` zählt ganze Tage zwischen zwei Daten oder zwei Zeitpunkten, und
+  `addMonths` verschiebt eines um Kalendermonate.
 - `inUnit` drückt seinen `operand` in einer geschriebenen Einheit `unit`
   derselben Dimension aus, etwa `mm`, `cm` oder `%`: derselbe Wert, in dieser
   Einheit angezeigt. Eine `sum` über kein Mitglied ist null in der Einheit
@@ -95,7 +103,7 @@ ihn statt seiner ausgeschriebenen Form nennen.
   einen `selector` oder eine gemessene Mitgliederliste `measured` der
   Messwert-Registry der Engine erreicht, etwa `steps` oder
   `layers;spaces=IfcSpace`, deren Parameter wie die eines
-  [Messwerts](reference/schema.de.md#gemessene-werte) geprüft werden. Ein
+  [Messwerts](reference/measured.md) geprüft werden. Ein
   optionaler Selektor `where` filtert die Mitglieder, und `value`
   wird für jedes ausgewertet; eine Zählung nimmt kein `value`, jede andere
   Funktion braucht eines. Im `value` eines Aggregats über gemessene Mitglieder
@@ -237,7 +245,7 @@ geborgt; `clamp` gilt für beide Schlüssel.
     }
     ```
 
-Der Binder verlangt, dass die Tabelle ein `table`-Parameter ist, den die Regel
+Verlangt ist, dass die Tabelle ein `table`-Parameter ist, den die Regel
 bindet oder vorgibt, dass jede genannte Spalte eine ihrer Spalten ist, dass
 eine interpolierte Schlüsselspalte eine `integer`-, `number`- oder
 `quantity`-Spalte ist und dass auch die gelesene Spalte `column` eine ist,
@@ -365,7 +373,7 @@ Station eines Objekts, dem Bereich, der sie enthält.
     }
     ```
 
-Der Binder verlangt, dass der Katalog deklariert ist, `column` eine seiner
+Verlangt ist, dass der Katalog deklariert ist, `column` eine seiner
 Spalten außer der Schlüsselspalte ist, die die Einträge benennt, und `at`
 genau dann angegeben ist, wenn der Katalog Bereiche angibt. Dass `key` ein
 Text und `at` eine Zahl in der Einheit der Bereiche ist, prüft die prüfende
@@ -406,7 +414,7 @@ irgendeine Regel läuft.
     ```pkl
     values {
       ["slope_percent"] {
-        name = new Types.LocalizedText { default = "Neigung in Prozent" }
+        name { default = "Neigung in Prozent" }
         expression = new Expressions.ConvertSlopeExpression {
           operand = new Expressions.DivideExpression {
             left = new Expressions.PropertyExpression {
@@ -459,33 +467,13 @@ und abgeleitete Werte, aber nie die Parameter einer Regel.
     }
     ```
 
-## Normalisiertes JSON
+## Was abgelehnt wird
 
-Normalisiertes JSON schreibt die Felder jedes Knotens in der Reihenfolge, in
-der die prüfende Anwendung sie schreibt, das `label` zuletzt, und lässt nicht
-gesetzte Felder, die Vorgabe `true` von `caseSensitive`, `lowInclusive` und
-`highInclusive` sowie die Vorgabe `false` von `clamp`, `interpolateRow` und
-`interpolateColumn` weg. Die `keys` eines Lookups sind nach Spalten-ID
-geordnet. Ein `floor` oder `ceil` ohne `step` und ein Regelsatz ohne `values`
-werden bytegleich ausgegeben.
-
-Das Repository hält die goldenen Ausdrucksfixtures der prüfenden Anwendung, eine
-je Art, in `tests/fixtures/expression`, jede mit einem Pkl-Modul, das sie
-schreibt. Jedes Modul muss seine Fixture bytegenau ausgeben. Jede Fixture muss
-außerdem als Ausdrucksparameter einer Regel in einem Paket gebunden werden, das
-die von ihr genannten `ex:`-Konzepte deklariert, und aus einer gepackten
-`.mcs`-Datei unverändert zurückkommen, bytegenau in der kanonischen Form des
-Transports: sortierte Schlüssel und kompakte Trennzeichen, die Form, in der
-`.mcs` normalisiertes JSON speichert.
-
-## Was der Binder ablehnt
-
-Pkl prüft die Form jedes Knotens. Der Binder lehnt danach unter anderem ab:
+Pkl prüft die Form jedes Knotens. Eine Engine lehnt danach unter anderem ab:
 
 - eine unbekannte Art oder ein unbekanntes Feld, eine leere Operandenliste
-  oder leere `branches`, ein leeres `label` oder einen leeren Namen, ein
-  Literal, das kein einzelner endlicher skalarer Wert ist, und eine
-  ausgeschriebene Vorgabe;
+  oder leere `branches`, ein leeres `label` oder einen leeren Namen und ein
+  Literal, das kein einzelner endlicher skalarer Wert ist;
 - einen Ausdruck, der tiefer als 64 Ebenen verschachtelt ist, mehr als 2.048
   Knoten enthält oder Aggregate, `argmin`, `argmax` und `pairs` tiefer als
   zwei Ebenen in `value`, `by` oder `where` ineinander schachtelt;

@@ -1,0 +1,14 @@
+/// Three walls, of which one states its reference where the rule looks.
+amends "@mcs/Tests.pkl"
+
+id = "walls"
+name { default = "Walls with and without a reference" }
+models { new { path = "models/walls.ifc" } }
+expect {
+  ["wall-reference-required"] {
+    failed {
+      "27aALoog3H0iktoj3BTqQr"  // Wall without a reference
+      "1WB82dzjRfq6fJM_BqABSa"  // Wall with its reference elsewhere
+    }
+  }
+}

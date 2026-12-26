@@ -12,6 +12,50 @@ permissions:
   contents: read
 
 jobs:
+  engine:
+    name: Run the examples with the engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # `.engine-revision` names the engine commit that reads this version of
+      # the format. While a format is new it may lag behind: remove the file
+      # until the engine has caught up.
+      - name: Find the engine revision
+        id: engine
+        run: |
+          if [[ -f .engine-revision ]]; then
+            echo "revision=$(cat .engine-revision)" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::no engine revision reads this format version yet"
+          fi
+      - name: Restore the engine
+        id: cache
+        if: steps.engine.outputs.revision
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/engine
+          key: engine-${{ runner.os }}-${{ steps.engine.outputs.revision }}
+      - name: Build the engine
+        if: steps.engine.outputs.revision && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable install --locked --root ~/engine \
+            --git https://github.com/axioval/engine --rev "$REVISION" axioval-cli
+        env:
+          REVISION: ${{ steps.engine.outputs.revision }}
+      - name: Install Pkl
+        if: steps.engine.outputs.revision
+        uses: pkl-community/setup-pkl@0bffd1602015ccf46333e880f81087e73fd1a361 # v0.0.9
+        with:
+          pkl-version: 0.32.1
+      - name: Pack, test and verify the examples, and read the archives
+        if: steps.engine.outputs.revision
+        run: AXIOVAL=~/engine/bin/axioval MCS_REQUIRE_ENGINE=1 python3 -m unittest tests.test_engine
+
   schema:
     name: Validate schema and documentation
     runs-on: ubuntu-latest

@@ -15,5 +15,5 @@ DIN supplies the cited cost-group identifier. The IFC mappings and expected
 property values are instructional project choices, not assertions that DIN 276
 mandates those IFC representations.
 
-See the [worked tutorial](../../docs/tutorials/din-276-331.md) for the rationale,
-source links, and normalized output.
+See the [worked tutorial](../../docs/tutorials/din-276-331.md) for the rationale.
+`tests/cost-group-331.pkl` says what the rules find in a small model.

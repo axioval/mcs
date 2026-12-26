@@ -1,43 +1,50 @@
-amends "../../schema/RuleSets.pkl"
+/// A rule made from a template of a library the package does not carry.
+amends "@mcs/RuleSets.pkl"
 
-import "../../schema/Types.pkl"
-import "../../schema/Values.pkl"
-import "../../schema/Selectors.pkl"
-import "../../schema/RuleSets.pkl"
+import "@mcs/RuleSets.pkl"
+import "@mcs/Selectors.pkl"
+import "@mcs/Values.pkl"
 
-package = new Types.PackageMetadata {
+// Pinning a library came with this version of the format.
+schemaVersion = "0.2.0"
+
+package {
   id = "axioval:example.installed-library"
-  name = new Types.LocalizedText {
+  name {
     default = "Example rule set using an installed template library"
     translations { ["de"] = "Beispielregelwerk mit installierter Vorlagenbibliothek" }
   }
-  version = "0.1.0"
-  description = new Types.LocalizedText {
+  version = "0.2.0"
+  description {
     default = "Non-production rule set that instantiates a template library it does not carry."
     translations { ["de"] = "Nicht produktives Regelwerk, das eine nicht mitgelieferte Vorlagenbibliothek instanziiert." }
   }
   repository = "https://github.com/axioval/mcs"
+  license = "Apache-2.0"
 }
 
-// The package carries its terms but not the template library: a host
-// resolves `axioval:example.template-library` from the definitions packages
-// it has installed.
 definitionPackages {
+  // Carried with the rule set.
   "axioval:example.installed-library.terms"
-  "axioval:example.template-library"
+  // Installed beside it, and pinned: `mcs check` prints the digest.
+  new RuleSets.PinnedDefinitions {
+    id = "axioval:example.template-library"
+    version = "0.2.0"
+    digest = "sha256:259dd9759d0ea96931b393adc2a44f2c254739e44b0bad76051821b4459d3e25"
+  }
 }
 
-root = new RuleSets.RuleFolder {
+root {
   id = "root"
-  name = new Types.LocalizedText {
+  name {
     default = "External walls"
     translations { ["de"] = "Außenwände" }
   }
   rules {
-    new RuleSets.RuleInstance {
+    new {
       id = "walls-are-external"
       definitionId = "axioval:example.template.boolean-property-equals"
-      name = new Types.LocalizedText {
+      name {
         default = "Walls are marked external"
         translations { ["de"] = "Wände sind als Außenbauteil markiert" }
       }
@@ -49,19 +56,8 @@ root = new RuleSets.RuleFolder {
         }
         ["expected"] = new Values.BooleanValue { value = true }
       }
-      applicability = new RuleSets.Applicability {
-        groups {
-          ["walls"] = new RuleSets.TargetGroup {
-            id = "walls"
-            name = new Types.LocalizedText {
-              default = "Walls"
-              translations { ["de"] = "Wände" }
-            }
-            selector = new Selectors.EntityTypeSelector {
-              objectType = "axioval:example.installed-library.wall"
-            }
-          }
-        }
+      applicability = new Selectors.EntityTypeSelector {
+        objectType = "axioval:example.installed-library.wall"
       }
       tags { "example" }
     }

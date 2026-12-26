@@ -1,64 +1,48 @@
-amends "../../schema/Definitions.pkl"
+/// The words the rule set carries: a wall and whether it is external.
+amends "@mcs/Definitions.pkl"
 
-import "../../schema/Definitions.pkl"
-import "../../schema/Types.pkl"
+import "@ifc/versions/Ifc4x3.pkl" as ifc4x3
+import "@mcs/adapters/Ifc.pkl" as ifc
 
-package = new Types.PackageMetadata {
+package {
   id = "axioval:example.installed-library.terms"
-  name = new Types.LocalizedText {
+  name {
     default = "Example wall terms"
     translations { ["de"] = "Beispielbegriffe für Wände" }
   }
-  version = "0.1.0"
-  description = new Types.LocalizedText {
+  version = "0.2.0"
+  description {
     default = "Non-production terminology the installed-library example carries."
     translations { ["de"] = "Nicht produktive Terminologie, die das Beispiel mitliefert." }
   }
   repository = "https://github.com/axioval/mcs"
+  license = "Apache-2.0"
 }
 
 objectTypes {
-  ["axioval:example.installed-library.wall"] = new Definitions.ObjectTypeDefinition {
-    id = "axioval:example.installed-library.wall"
-    name = new Types.LocalizedText {
+  ["axioval:example.installed-library.wall"] {
+    name {
       default = "Wall"
       translations { ["de"] = "Wand" }
     }
-    externalNames {
-      new Definitions.ExternalName {
-        typeSystem = "https://github.com/axioval/mcs/tree/main/examples"
-        name = "IfcWall"
-      }
-    }
+    externalNames { ifc.entityExternalName(ifc4x3.entity("IfcWall")) }
   }
 }
 
 properties {
-  ["axioval:example.installed-library.is-external"] = new Definitions.PropertyDefinition {
-    id = "axioval:example.installed-library.is-external"
-    name = new Types.LocalizedText {
+  ["axioval:example.installed-library.is-external"] {
+    name {
       default = "Is external"
       translations { ["de"] = "Außenbauteil" }
     }
     valueKind = "boolean"
-    externalNames {
-      new Definitions.ExternalName {
-        typeSystem = "https://github.com/axioval/mcs/tree/main/examples"
-        name = "IsExternal"
-      }
-    }
+    externalNames { ifc.name(ifc4x3.release, "IsExternal") }
   }
 }
 
 propertySets {
-  ["axioval:example.installed-library.pset-wall-common"] = new Definitions.PropertySetDefinition {
-    id = "axioval:example.installed-library.pset-wall-common"
-    name = new Types.LocalizedText { default = "Pset_WallCommon" }
-    externalNames {
-      new Definitions.ExternalName {
-        typeSystem = "https://github.com/axioval/mcs/tree/main/examples"
-        name = "Pset_WallCommon"
-      }
-    }
+  ["axioval:example.installed-library.pset-wall-common"] {
+    name { default = "Pset_WallCommon" }
+    externalNames { ifc.name(ifc4x3.release, "Pset_WallCommon") }
   }
 }

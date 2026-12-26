@@ -1,0 +1,43 @@
+name: release
+
+# A tag `v<version>` publishes the Pkl package and the tool. The website serves
+# the package's metadata from main, so main has to be deployed first.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # Create the release.
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Pkl
+        uses: pkl-community/setup-pkl@0bffd1602015ccf46333e880f81087e73fd1a361 # v0.0.9
+        with:
+          pkl-version: 0.32.1
+      - name: Check that the tag is the version
+        run: |
+          version="$(python3 scripts/mcs.py --version)"
+          [[ "v${version#mcs }" == "$GITHUB_REF_NAME" ]]
+      - name: Run the gate
+        run: ./scripts/check.sh
+      - name: Build what is published
+        run: ./scripts/release.sh dist
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum mcs.pyz axioval.mcs@*.zip > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "MCS ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag \
+            mcs.pyz axioval.mcs@*.zip SHA256SUMS

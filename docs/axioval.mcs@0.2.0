@@ -1,0 +1,24 @@
+{
+  "name": "axioval.mcs",
+  "packageUri": "package://axioval.github.io/mcs/axioval.mcs@0.2.0",
+  "version": "0.2.0",
+  "packageZipUrl": "https://github.com/axioval/mcs/releases/download/v0.2.0/axioval.mcs@0.2.0.zip",
+  "packageZipChecksums": {
+    "sha256": "90a993e1b502fd0c0b6e13aa9616ce4954cc8785fd46617f7309e16a3d9c59a3"
+  },
+  "dependencies": {
+    "ifc": {
+      "uri": "package://openbimrs.github.io/pkl/openbim.ifc@0.2.1",
+      "checksums": {
+        "sha256": "8325178e123f97ef2a12a8d5a0f69eff94c28d49c3b72bd835b96a057db8cfa2"
+      }
+    }
+  },
+  "sourceCodeUrlScheme": "https://github.com/axioval/mcs/blob/v0.2.0/schema%{path}#L%{line}-L%{endLine}",
+  "sourceCode": "https://github.com/axioval/mcs",
+  "documentation": "https://axioval.github.io/mcs/reference/schema",
+  "license": "Apache-2.0",
+  "authors": [],
+  "issueTracker": "https://github.com/axioval/mcs/issues",
+  "description": "Write rule packages of the Model Checking Specification (MCS) in Pkl."
+}

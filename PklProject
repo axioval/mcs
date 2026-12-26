@@ -1,10 +1,9 @@
 amends "pkl:Project"
 
 dependencies {
+  // What authors depend on by its package URI, taken from this checkout.
+  ["mcs"] = import("schema/PklProject")
   ["ifc"] {
     uri = "package://openbimrs.github.io/pkl/openbim.ifc@0.2.1"
-  }
-  ["geometry"] {
-    uri = "package://openbimrs.github.io/pkl/openbim.geometry@0.1.0"
   }
 }

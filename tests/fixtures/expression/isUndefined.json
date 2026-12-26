@@ -1,8 +1,0 @@
-{
-  "kind": "isUndefined",
-  "operand": {
-    "kind": "property",
-    "propertySet": "ex:pset-wall-common",
-    "property": "ex:fire-rating"
-  }
-}

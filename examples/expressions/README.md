@@ -10,10 +10,5 @@ it with an expression rule:
   percentage, selects ramps stating both with an `expression` selector, and
   requires the derived slope to stay at or below the rule's `maximum_slope`.
 
-The limit is illustrative and taken from no standard. Evaluate the
-normalized representations:
-
-```bash
-pkl eval -f json definitions.pkl
-pkl eval -f json ruleset.pkl
-```
+The limit is illustrative and taken from no standard. `tests/ramps.pkl` has a
+ramp of 5 percent, one of 10 percent, and one that states no run.

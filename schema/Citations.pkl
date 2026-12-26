@@ -1,40 +1,76 @@
-module axioval.schema.Citations
+/// The sources a package cites. They never change a result.
+///
+/// Written by `scripts/pkl_schema.py` from `contract/mcs.schema.json`.
+module axioval.mcs.Citations
 
 import "Types.pkl"
 
+/// What kind of document a source is.
 typealias SourceKind = "standard" | "regulation" | "technicalSpecification" | "contract" | "projectPolicy" | "guidance" | "other"
+
+/// What part of a source a locator names.
 typealias LocatorKind = "part" | "chapter" | "section" | "clause" | "paragraph" | "annex" | "table" | "figure" | "page" | "item" | "other"
 
-/// One bibliographic source. Sources provide provenance only: declaring one
-/// neither makes its content executable nor asserts compliance or legal force.
+/// A year, a month or a day: `2018`, `2018-12` or `2018-12-31`.
+typealias PublicationDate = String(matches(Regex(#"[12][0-9]{3}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12][0-9]|3[01]))?)?"#)))
+
+/// A bibliographic source a package may cite. Provenance only: it never changes
+/// selection, evidence, or outcomes.
 class Source {
+  /// Its number or short name.
+  designation: Types.NonBlankText
+
+  /// Its id.
   id: Types.QualifiedIdentifier
+
+  /// What kind of document it is.
   kind: SourceKind
-  designation: String(length > 0)
+
+  /// Its title.
   title: Types.LocalizedText
-  publisher: String(length > 0)?
-  edition: String(length > 0)?
-  publicationDate: String(length > 0)?
-  url: String(length > 0)?
+
+  /// Its edition.
+  edition: Types.NonBlankText?
+
+  /// When it was published.
+  publicationDate: PublicationDate?
+
+  /// Who published it.
+  publisher: Types.NonBlankText?
+
+  /// Where to find it.
+  url: Types.HttpsAddress?
 }
 
-/// One pinpoint within a source. Multiple entries can express a nested location,
-/// for example part 1, clause 4.3.2, paragraph 2, and table 1.
+/// One pinpoint within a cited source.
 class Locator {
+  /// What part is named.
   kind: LocatorKind
-  value: String(length > 0)
+
+  /// Its number or name.
+  value: Types.NonBlankText
 }
 
-/// A declarative bibliographic reference to one package source.
+/// A reference to one package source.
 class Citation {
+  /// The citation's id, unique within what carries it.
   id: Types.Identifier
+
+  /// The id of a source the same document declares.
   sourceId: Types.QualifiedIdentifier
-  locators: Listing<Locator> = new {}
+
+  /// The places in the source.
+  locators: Listing<Locator>(isDistinct) = new {}
+
+  /// A remark.
   note: Types.LocalizedText?
 }
 
-/// Applies one citation to an explicit set of bound rule parameters.
+/// Applies one citation to bound rule parameters.
 class ParameterCitation {
-  parameterIds: Listing<Types.Identifier>(length > 0)
+  /// The citation.
   citation: Citation
+
+  /// The parameters it supports; the rule states each.
+  parameterIds: Listing<Types.Identifier>(!isEmpty, isDistinct)
 }

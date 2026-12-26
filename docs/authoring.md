@@ -1,142 +1,170 @@
 # Make a bundle
 
-A bundle keeps all names, checks, and version information together so another
-team can review and use them. Follow these seven steps in order. You do not need
-to read source code unless you want to: every technical example is folded away
-by default.
-
-This guide is for package authors. Concrete project rules live in their own
-repository; this MCS repository carries only checked teaching examples.
+A bundle keeps names, checks and version together so that another team can
+review and use them. This guide goes from an empty folder to a tested archive.
 
 !!! tip "New to Axioval?"
     Read the [four building blocks](guide/building-blocks.md) and the
-    [wall example](tutorials/din-276-331.md) before starting here.
+    [wall example](tutorials/din-276-331.md) first.
 
-## 1. Create the package boundary
+You need three programs:
 
-??? example "Show the folder layout"
+- [Pkl](https://pkl-lang.org/), to evaluate what you write;
+- the engine `axioval`, to check what it means;
+- `mcs.pyz` from the
+  [latest release](https://github.com/axioval/mcs/releases), which needs
+  Python 3.11 or newer.
+
+You can also write the documents as JSON, and then need no Pkl.
+
+## 1. Create the folder
+
+??? example "Show the folder"
     ```text
     my-rules/
-    ├── axioval.json
-    ├── PklProject
-    ├── definitions.pkl
-    ├── ruleset.pkl
-    └── expected/
-        ├── definitions.json
-        └── ruleset.json
+    ├── axioval.json        which files are the documents
+    ├── PklProject          the Pkl packages you use
+    ├── definitions.pkl     names and templates
+    ├── ruleset.pkl         the rules
+    ├── LICENSE
+    └── tests/
+        ├── walls.pkl       what the rules must find
+        └── models/walls.ifc
     ```
 
-Pin the supported Pkl version and keep every manifest-selected module inside the
-repository root.
-
-## 2. Choose stable IDs
-
-Use qualified IDs for package, vocabulary, template, and capability identity.
-Do not encode mutable labels or folder paths into IDs.
-
-??? example "Show example IDs"
-    ```text
-    https://example.org/axioval/property/fire-rating
-    https://example.org/axioval/rule/property-exists
+??? example "Show axioval.json"
+    ```json
+    {
+      "$schema": "https://axioval.github.io/mcs/contract/0.2.0/manifest.schema.json",
+      "manifestVersion": "0.2.0",
+      "ruleset": "ruleset.pkl",
+      "definitions": ["definitions.pkl"]
+    }
     ```
 
-Local folder and rule IDs use the smaller repository-local identifier syntax.
+??? example "Show PklProject"
+    ```pkl
+    amends "pkl:Project"
 
-## 3. Define vocabulary before policy
+    dependencies {
+      ["mcs"] { uri = "package://axioval.github.io/mcs/axioval.mcs@0.2.0" }
+      ["ifc"] { uri = "package://openbimrs.github.io/pkl/openbim.ifc@0.2.1" }
+    }
+    ```
 
-Declare reusable object types, properties, and property-set qualifiers in a
-module that amends `schema/Definitions.pkl`. Properties and sets are independent
-catalogs; do not recreate a mandatory hierarchy.
+Run `pkl project resolve` once. It writes the checksum of every package to
+`PklProject.deps.json`; commit that file too.
 
-## 4. Reuse or define a capability template
+## 2. Choose stable ids
 
-A `RuleDefinition` is valid only when checking applications know its capability.
-Adding a new capability ID to a package does not make applications execute it.
-Coordinate portable capability semantics separately and fail closed when an
-application does not support them.
+Packages, properties and templates have ids with a scheme, such as
+`org.example:property.fire-rating` or an `https:` address you own. Labels
+change and get translated; ids stay.
 
-## 5. Create instances
+## 3. Name things before you write rules
 
-A ruleset module amends `schema/RuleSets.pkl`, declares every definition package,
-and creates typed instances. Applicability selects the objects that must be
-checked; do not put the expected result into applicability when that would hide
-violations.
+`definitions.pkl` amends `@mcs/Definitions.pkl`. It names the object types and
+properties your rules talk about, and what the model schemas call them. A
+property belongs to no property set; see
+[When property location matters](concepts/property-addressing.md).
+
+??? example "Show definitions"
+    ```pkl
+    amends "@mcs/Definitions.pkl"
+
+    import "@ifc/versions/Ifc4x3.pkl" as ifc4x3
+    import "@mcs/adapters/Ifc.pkl" as ifc
+
+    package {
+      id = "org.example:terms"
+      name { default = "Terms" }
+      version = "1.0.0"
+    }
+
+    objectTypes {
+      ["org.example:wall"] {
+        name { default = "Wall"; translations { ["de"] = "Wand" } }
+        externalNames { ifc.entityExternalName(ifc4x3.entity("IfcWall")) }
+      }
+    }
+
+    properties {
+      ["org.example:fire-rating"] {
+        name { default = "Fire rating" }
+        valueKind = "string"
+        externalNames { ifc.name(ifc4x3.release, "FireRating") }
+      }
+    }
+    ```
+
+An entry takes its `id` from its key.
+
+## 4. Choose a check and make it a template
+
+A template names a check an engine has, and the parameters rules may set. The
+[list of checks](reference/checks.md) says what each does. When no check fits,
+write the requirement as an [expression](expressions.md).
+
+A template can fix a parameter with `` `fixed` = true ``. Rules then cannot
+change it, and everyone who uses the template checks the same thing.
+
+## 5. Write the rules
+
+`ruleset.pkl` amends `@mcs/RuleSets.pkl`, names the definition packages it uses
+and states the rules.
 
 !!! example "Scope versus assertion"
-    To require every `DIN 276 / 331` object to be an `IfcWall`, select by the
-    classification and assert the object type in the rule. Selecting only walls
-    would silently exclude incorrectly typed objects.
+    To require every object of cost group 331 to be a wall, select by the cost
+    group and require the wall. Selecting only walls would hide the objects that
+    are modelled wrongly.
 
-When a requirement is a calculation, such as a slope from a rise and a run,
-state it as an expression and name shared intermediate values once in the
-ruleset's `values`; see [Compute with expressions](expressions.md).
+## 6. Test them
 
-## 6. Declare the static manifest
+A test is a small model and the objects each rule must find. It is the shortest
+way to show what a rule means, and it runs again with every engine.
 
-??? example "Show the manifest"
-    ```json
-    {
-      "$schema": "schema/registry-manifest.schema.json",
-      "manifestVersion": "0.1.0",
-      "kind": "ruleset",
-      "id": "https://example.org/axioval/my-rules",
-      "version": "0.1.0",
-      "schemaVersion": "0.1.0",
-      "entrypoint": "ruleset.pkl",
-      "definitionEntrypoints": ["definitions.pkl"]
+??? example "Show a test"
+    ```pkl
+    amends "@mcs/Tests.pkl"
+
+    id = "walls"
+    name { default = "Walls with and without a fire rating" }
+    models { new { path = "models/walls.ifc" } }
+    expect {
+      ["fire-rating-stated"] {
+        failed { "27aALoog3H0iktoj3BTqQr" }  // the GlobalId
+      }
     }
     ```
 
-Registry implementations inspect this file completely before invoking Pkl.
-Absolute paths, traversal, non-Pkl entrypoints, unknown fields, and missing
-definition modules are rejected.
+Give every rule one object it must find and one it must not.
 
-### Publish a template library
+## 7. Pack it
 
-A library of rule templates is useful without a rule set: one author publishes
-templates, and others write rule sets that instantiate them. Publish it as a
-definitions package, with `kind: "definitions"`, its modules in
-`definitionEntrypoints`, and no `entrypoint`:
-
-??? example "Show a definitions manifest"
-    ```json
-    {
-      "$schema": "schema/registry-manifest.schema.json",
-      "manifestVersion": "0.1.0",
-      "kind": "definitions",
-      "id": "https://example.org/axioval/my-templates",
-      "version": "0.1.0",
-      "schemaVersion": "0.1.0",
-      "definitionEntrypoints": ["definitions.pkl"]
-    }
-    ```
-
-The manifest's `id` and `version` are the package identity of one of its
-definition documents. A rule set that instantiates the templates names that ID
-in its `definitionPackages`; a host resolves it from the definitions packages
-it has installed. `examples/template-library` shows a complete package, and
-`examples/installed-library` a rule set that uses it without carrying it; pass
-the library to `validate.py`, `mcs.py pack` and `mcs.py verify` with
-`--definitions PATH`.
-
-## 7. Validate and version
-
-Run the same gate locally and in CI:
-
-??? example "Show the validation command"
+??? example "Check the folder, write the archive, verify it"
     ```bash
-    PATH="$HOME/.local/bin:$PATH" ./scripts/check.sh
+    python3 mcs.pyz check my-rules
+    python3 mcs.pyz pack my-rules my-rules.mcs
+    python3 mcs.pyz verify my-rules.mcs
     ```
 
-Commit Pkl source, manifest, and deterministic normalized snapshots together.
-Use semantic package versions and explain compatibility changes in a changelog.
+If a document uses something its `schemaVersion` does not have, `check` says
+what and which version it needs.
+
+## Share templates
+
+A folder without a rule set is a library: leave `ruleset` out of `axioval.json`.
+Others use it without copying it by pinning its version and digest, which
+`check` prints. [`examples/template-library`](https://github.com/axioval/mcs/tree/main/examples/template-library)
+and [`examples/installed-library`](https://github.com/axioval/mcs/tree/main/examples/installed-library)
+show both sides.
 
 ## Publication checklist
 
-- [ ] no secrets or host-specific absolute paths;
-- [ ] explicit package license and provenance;
-- [ ] all capabilities documented and supported by target applications;
-- [ ] strict property-set qualifiers used only when semantically intended;
-- [ ] negative tests prove malformed references and wrong value kinds fail;
-- [ ] normalized snapshots were generated from the committed source;
-- [ ] registry submission points to an immutable revision or release.
+- [ ] the package states its licence and where its rules come from;
+- [ ] it holds no secrets, and no model you may not share;
+- [ ] every rule has a test with an object it finds and one it does not;
+- [ ] a property set is named only where the exact place matters;
+- [ ] the version is new whenever a digest is;
+- [ ] `verify` passes on the archive you publish;
+- [ ] the archive is published under an address that never changes its content.

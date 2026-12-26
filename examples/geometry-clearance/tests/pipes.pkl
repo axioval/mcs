@@ -1,0 +1,11 @@
+/// Two pipes along a wall, 100 mm and 600 mm away from it.
+amends "@mcs/Tests.pkl"
+
+id = "pipes"
+name { default = "Pipes near a wall and away from it" }
+models { new { path = "models/pipes.ifc" } }
+expect {
+  ["wall-to-pipe-clearance"] {
+    failed { "1HJG9v7cUSpHV1uRsVx9nL" }  // Pipe too close to the wall
+  }
+}

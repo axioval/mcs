@@ -1,131 +1,73 @@
-/// Typed expressions: values a rule computes and combines, as data.
+/// Values a rule computes, as data: no loops, no functions, no code.
 ///
-/// The language is total: it has no loops, no recursion, no user-defined
-/// functions and no package-provided code, so every finite tree terminates.
-/// The checking application evaluates it over intervals with Kleene's
-/// three-valued truth over true, false and `null`, not evaluated apart: a
-/// comparison with `null` is `null`, and a requirement that is `null` is a
-/// missing-information finding, never a pass. This module only states it.
-/// Every node is tagged by `kind` like a selector and may carry an author
-/// `label` that findings name in place of the node's rendered form.
-///
-/// Keep this module beside `Selectors.pkl` and `Values.pkl` rather than inside
-/// them: an aggregate's member filter is a selector and a literal is a value,
-/// so `ExpressionSelector` and `ExpressionValue` extend those modules' base
-/// classes here instead of importing expressions back into them.
-module axioval.schema.Expressions
+/// Written by `scripts/pkl_schema.py` from `contract/mcs.schema.json`.
+module axioval.mcs.Expressions
 
+import "Selectors.pkl"
 import "Types.pkl"
 import "Values.pkl"
-import "Selectors.pkl"
 
-/// How deeply an expression may nest; the binder refuses a deeper one.
-const maxDepth = 64
-
-/// How many nodes an expression may hold, those of its aggregates' member
-/// filters included; the binder refuses a larger one.
-const maxNodes = 2048
-
-/// How deeply aggregates, `argmin`, `argmax` and `pairs` may nest within one
-/// another's `value`, `by` or `where`; the binder refuses deeper nesting.
-const maxAggregateNesting = 2
-
-/// The lists of members the checking application measures one by one, such
-/// as a flight's `steps`, which an aggregate may range over by name, written
-/// `name[;key=value...]`: every member list of the engine's measured registry.
-/// Pkl checks the name and each parameter's `key=value` shape; the binder
-/// checks the parameters against the registry's grammar, as a measured
-/// value's.
-const measuredMemberLists: Set<String> = Set(
-  "alignment_elements", "allocations", "axes_within", "centre_line_sides",
-  "circulation_verdicts", "clash_matrix_pairs", "clash_pairs", "clear_widths",
-  "clearance_checks", "clearances", "compositions", "connected_spaces",
-  "containment_counts", "containment_items", "coordinate_differences",
-  "corridor_end_openings", "distance_items", "distance_open", "distance_rows",
-  "effective_missing", "end_spaces", "end_walls", "escape_verdicts",
-  "exit_pairs", "exit_separation", "face_pieces", "flights", "free_floor_fit",
-  "free_placements", "guard_edges", "handrail_stretches", "handrails",
-  "landing_doors", "landing_swings", "landings", "layers", "leaf_glazing",
-  "limit_row", "limited_values", "line_spacing", "name_sequence", "numbering",
-  "opening_placements", "parallel_pairs", "parking_bay", "rail_continuity",
-  "rail_extensions", "rail_gaps", "rail_heights", "rail_obstructions",
-  "recesses", "roof_features", "route_verdicts", "runs", "sight_view",
-  "space_connections", "space_overlaps", "stair_clear_widths",
-  "stair_continuity", "stairs", "steps", "swing_spaces", "tactile_strips",
-  "unallocated_regions", "unallocated_storeys", "wall_spacing", "well_gaps",
-  "well_requirements", "zone_checks", "zone_neighbours"
-)
-
-/// Whether `name` names a measured member list: a name of
-/// `measuredMemberLists`, matched ignoring ASCII case and surrounding
-/// whitespace, then `;`-separated `key=value` parameters.
-const function isMeasuredMembers(name: String): Boolean =
-  let (parts = name.split(";"))
-    measuredMemberLists.contains(parts.first.trim().toLowerCase())
-      && parts.drop(1).every((part) -> part.contains("=") && !part.split("=").first.isBlank)
-
-/// Whether `name` can name a property an expression reads in `propertySet`.
+/// Whose property a `property` reads.
 ///
-/// In `axioval:value` it is a value the ruleset derives, by its name, and in
-/// `axioval:member` a field of a measured member. Any other name is checked as
-/// a selector checks it: a qualified property concept, which the binder
-/// requires to be declared, or a name of the derived sets
-/// `axioval:classification`, `axioval:measured` and `axioval:group`.
-const function isPropertyName(propertySet: String?, name: String): Boolean =
-  if (propertySet == Types.valueSet) name.matches(Regex(#"[a-z][A-Za-z0-9]*(?:[._-][A-Za-z0-9]+)*"#))
-  else if (propertySet == Types.memberSet) !name.isBlank
-  else Types.isPropertyName(propertySet, name)
+/// - `subject`: The rule's checked object, even inside an aggregate's member
+///   scope.
+typealias PropertyScope = "subject"
 
-/// A node of an expression tree, tagged by `kind`.
+/// The binary comparisons of a `compare`.
+///
+/// The ordered operators also take dates and date-times, compared
+/// chronologically. `like` is a wildcard pattern (`*`, `?`, `\` escapes) and
+/// `matches` a regular expression, both over the whole text; `contains` asks
+/// whether the right text occurs in the left.
+typealias ExpressionComparison = "equals" | "notEquals" | "lessThan" | "lessThanOrEquals" | "greaterThan" | "greaterThanOrEquals" | "like" | "matches" | "contains"
+
+/// What an `aggregate` computes over its members.
+///
+/// - `count`: How many members there are; takes no `value`.
+/// - `sum`: The sum of the members' values.
+/// - `min`: The least member value.
+/// - `max`: The greatest member value.
+/// - `average`: The members' mean value.
+/// - `any`: Whether some member's truth `value` holds.
+/// - `all`: Whether every member's truth `value` holds, and there is a member.
+/// - `none`: Whether no member's truth `value` holds.
+/// - `distinctCount`: How many distinct values the members have.
+typealias AggregateFunction = "count" | "sum" | "min" | "max" | "average" | "any" | "all" | "none" | "distinctCount"
+
+/// How a slope is stated.
+///
+/// - `ratio`: Rise over run, a plain number.
+/// - `percent`: Rise over run times 100, a plain number.
+/// - `angle`: The inclination, a plane angle.
+typealias SlopeForm = "ratio" | "percent" | "angle"
+
+/// What separates the decimals of a number stated as text.
+///
+/// - `point`: `1.25`.
+/// - `comma`: `1,25`.
+///
+/// Since format version 0.2.0.
+typealias DecimalSeparator = "point" | "comma"
+
+/// A node of an expression tree, tagged by `kind` like a `Selector`.
+///
+/// Every node may carry an author `label` that findings name in place of the
+/// node's rendered form. Operands are evaluated over intervals with
+/// three-valued truth; `null` is a value the source states as absent, never a
+/// value that could not be read.
 abstract class Expression {
   kind: String
-  /// What findings call the node in place of its rendered form. Normalized
-  /// JSON omits it when unset and writes it after the node's other fields.
-  label: String(!isBlank)?
-}
 
-/// An expression with one operand.
-abstract class UnaryExpression extends Expression {
-  operand: Expression
+  /// The name findings show in place of the node's rendered form.
+  label: Types.NonBlankText?
 }
-
-/// An expression with a left and a right operand.
-abstract class BinaryExpression extends Expression {
-  left: Expression
-  right: Expression
-}
-
-/// An expression over a non-empty list of operands.
-abstract class ListExpression extends Expression {
-  operands: Listing<Expression>(!isEmpty)
-}
-
-/// An enumeration literal naming a value as a source states it, such as
-/// `NOTDEFINED`; unlike an enumeration parameter value it is not limited to
-/// identifiers.
-class EnumLiteralValue extends Values.ParameterValue {
-  type: "enum" = "enum"
-  value: String
-}
-
-/// A literal: one value of a scalar parameter value kind, in the same wire
-/// form. Lists, tables, references and selectors are no literals, and a
-/// number or quantity is finite.
-typealias ScalarValue =
-  Values.BooleanValue
-  | Values.IntegerValue
-  | Values.NumberValue(value.isFinite)
-  | Values.QuantityValue(value.isFinite, !unit.isBlank)
-  | Values.StringValue
-  | Values.EnumValue
-  | EnumLiteralValue
-  | Values.DateValue
-  | Values.DateTimeValue
 
 /// A constant of one scalar kind.
 class LiteralExpression extends Expression {
   kind: "literal" = "literal"
-  value: ScalarValue
+
+  /// The constant.
+  value: Values.ScalarValue
 }
 
 /// The source states no value.
@@ -133,464 +75,577 @@ class NullExpression extends Expression {
   kind: "null" = "null"
 }
 
-/// Whose property a property expression reads: `subject`, the rule's checked
-/// object, even inside an aggregate's `value` or `where`.
-typealias PropertyScope = "subject"
-
-/// A property of the object in scope. `propertySet` is an optional exact
-/// container qualifier, as on a property selector; names in
-/// `axioval:measured` carry their parameters
-/// (`bottom_above_level;path=...`).
+/// A property of the object in scope, as a property selector names it;
+/// `axioval:measured` names carry their parameters
+/// (`bottom_above_level;path=…`).
 class PropertyExpression extends Expression {
   kind: "property" = "property"
-  /// A property-set concept, a reserved set such as `axioval:attributes`, or
-  /// a derived set. Normalized JSON omits it when unset.
-  propertySet: Types.QualifiedIdentifier?
-  property: String(isPropertyName(propertySet, this))
-  /// Normalized JSON omits it when unset: the object in scope.
+
+  /// The id of the property, or a name in a reserved set.
+  property: Types.NonBlankText
+
+  /// Whose property: the object in scope (the default), or, inside an aggregate's
+  /// `value` or `where`, the rule's checked object.
   of: PropertyScope?
+
+  /// The property set it must lie in, or a reserved set; without it, it counts
+  /// wherever it lies.
+  propertySet: Types.QualifiedIdentifier?
 }
 
-/// A parameter of the rule, by its ID: a scalar parameter the rule binds or
-/// whose definition gives a default.
+/// A parameter of the rule, by name.
 class ParameterExpression extends Expression {
   kind: "parameter" = "parameter"
-  name: Types.Identifier
+
+  /// The id of the parameter.
+  name: Types.NonBlankText
 }
 
-/// A value the ruleset derives, by its name in the ruleset's `values`.
+/// A derived value the ruleset names.
 class DerivedExpression extends Expression {
   kind: "derived" = "derived"
-  name: Types.Identifier
+
+  /// The name of the value in the rule set's `values`.
+  name: Types.NonBlankText
 }
 
-/// The `column` cell of the most specific row of the rule's `table`
-/// parameter whose key columns match `keys`, as a keyed limit selects a row.
-/// Normalized JSON orders `keys` by column ID.
+/// The `column` cell of the most specific row of the `table` parameter whose
+/// key columns match `keys`, as `keyed-limit` selects a row.
 class LookupExpression extends Expression {
   kind: "lookup" = "lookup"
-  table: Types.Identifier
+
+  /// The id of the column read.
+  column: Types.NonBlankText
+
   /// The value each key column is matched against, by column ID.
-  keys: Mapping<Types.Identifier, Expression>(!isEmpty)
-  column: Types.Identifier
+  keys: Mapping<String, Expression>(!isEmpty)
+
+  /// The id of the `table` parameter.
+  table: Types.NonBlankText
 }
 
-/// The `column` cell of the rule's `table` parameter at `key` of its numeric
-/// key column `keyColumn`, interpolated linearly between the two rows whose
-/// keys bracket it, as norm tables state values at grid points. A key
-/// interval gives every value its keys allow. A key beyond the rows' keys is
-/// not evaluated, never extrapolated, unless `clamp` holds, which takes the
-/// nearest end row's value. The binder requires `keyColumn` and `column` to
-/// be numeric columns of the table.
+/// The `column` cell of the `table` parameter at `key` of its numeric key
+/// column `keyColumn`, interpolated linearly between the two rows whose keys
+/// bracket it. A key interval gives every value its keys allow. A key beyond
+/// the rows' keys is not evaluated unless `clamp` holds, which takes the
+/// nearest end row's value.
 class InterpolateExpression extends Expression {
   kind: "interpolate" = "interpolate"
-  table: Types.Identifier
-  keyColumn: Types.Identifier
+
+  /// The id of the column read.
+  column: Types.NonBlankText
+
+  /// The key the value is read at.
   key: Expression
-  column: Types.Identifier
-  /// Normalized JSON omits the default `false`.
+
+  /// The id of the numeric key column.
+  keyColumn: Types.NonBlankText
+
+  /// The id of the `table` parameter.
+  table: Types.NonBlankText
+
+  /// Whether a key beyond the rows takes the nearest end row's value.
   clamp: Boolean = false
 }
 
-/// The `column` cell of the rule's two-key `table` parameter, one cell per
-/// row, at `rowKey` in the key column `rowKeyColumn` and `columnKey` in
-/// `columnKeyColumn`. Each key is matched exactly, or with `interpolateRow`
-/// or `interpolateColumn` interpolated linearly as `InterpolateExpression`
-/// does between the bracketing keys of its numeric key column; bilinear when
-/// both are. A grid point no row states is not evaluated, never borrowed
-/// from a farther row, and so is a key beyond an interpolated key column's
-/// rows unless `clamp` holds for both keys. The binder requires an
-/// interpolated key column, and `column` when either key is interpolated,
-/// to be numeric.
+/// The `column` cell of the `table` parameter at two keys, `rowKey` in the key
+/// column `rowKeyColumn` and `columnKey` in `columnKeyColumn`: each matched
+/// exactly, or with `interpolateRow` or `interpolateColumn` interpolated
+/// linearly between the bracketing keys of a numeric key column. Each row
+/// states one cell of the grid. A grid point no row states is not evaluated,
+/// and so is a key beyond an interpolated key column's rows unless `clamp`
+/// holds.
 class Lookup2Expression extends Expression {
   kind: "lookup2" = "lookup2"
-  table: Types.Identifier
-  rowKeyColumn: Types.Identifier
-  rowKey: Expression
-  columnKeyColumn: Types.Identifier
+
+  /// The id of the column read.
+  column: Types.NonBlankText
+
+  /// The key matched in `columnKeyColumn`.
   columnKey: Expression
-  column: Types.Identifier
-  /// Normalized JSON omits the default `false`.
-  interpolateRow: Boolean = false
-  /// Normalized JSON omits the default `false`.
-  interpolateColumn: Boolean = false
-  /// Normalized JSON omits the default `false`.
+
+  /// The id of the second key column.
+  columnKeyColumn: Types.NonBlankText
+
+  /// The key matched in `rowKeyColumn`.
+  rowKey: Expression
+
+  /// The id of the first key column.
+  rowKeyColumn: Types.NonBlankText
+
+  /// The id of the `table` parameter.
+  table: Types.NonBlankText
+
+  /// Whether a key beyond the rows takes the nearest end row's value.
   clamp: Boolean = false
+
+  /// Whether `columnKey` is interpolated between the keys that bracket it;
+  /// otherwise it matches one exactly.
+  interpolateColumn: Boolean = false
+
+  /// Whether `rowKey` is interpolated between the keys that bracket it; otherwise
+  /// it matches one exactly.
+  interpolateRow: Boolean = false
 }
 
-/// The `column` value of the entry of the ruleset's catalogue `catalogue`
-/// whose key equals `key`, a text, exactly: a material name, a classification
-/// code or a product ID. The value is the catalogue's statement, cited with
-/// its ID, version and entry, never the model's. An empty cell is `null`, and
-/// so is a `null` key; a key no entry has, and a catalogue the host did not
-/// supply, are not evaluated. The binder requires `catalogue` to be declared
-/// and `column` to be one of its columns other than its key.
+/// The `column` value of the entry of the ruleset's catalogue `catalogue` whose
+/// key equals `key` exactly (a material name, a classification code or a
+/// product id), as the catalogue states it: cited with its id, version and
+/// entry, never as the model's. An empty cell is `null`, and so is a `null`
+/// key; a key no entry has, and a catalogue the host did not supply, are not
+/// evaluated.
 ///
-/// A catalogue stating its entries per range, such as a design speed per
-/// station range of an alignment, is taken `at` a position along them, such
-/// as an object's station: the value of the key's range holding it. The
-/// binder requires `at` exactly for such a catalogue.
+/// A catalogue stating its entries per range (a design speed per station range
+/// of an alignment) is read `at` a position along them, such as an object's
+/// station: the value of the key's range holding it. `at` stands only for such
+/// a catalogue, and such a catalogue is read only `at` a position.
 class CatalogueExpression extends Expression {
   kind: "catalogue" = "catalogue"
-  catalogue: Types.CatalogueId
+
+  /// The id of the catalogue.
+  catalogue: Types.NonBlankText
+
+  /// The id of the column read.
+  column: Types.NonBlankText
+
+  /// The key of the entry.
   key: Expression
-  column: Types.Identifier
-  /// The position within the catalogue's ranges, a number. Normalized JSON
-  /// omits it when unset.
+
+  /// The position read at, for a catalogue stating its entries per range.
   at: Expression?
 }
 
 /// A value a context zone supplied beside the model states, such as the snow
-/// load zone of a zone map: of the zone named by its ID (`zone`), or of the
+/// load zone of a zone map: of the zone named by its id (`zone`), or of the
 /// zone of kind `standsIn` the object stands in, exactly one of them. `value`
-/// names the key the zone states, taken as stated (text, a number or a
-/// quantity) and cited as the zone's statement; a key the zone does not state
-/// is `null`. Without `value`, the zone's ID. A zone the object may stand in
-/// but surely does not, or several it may, is not evaluated, never chosen.
+/// names the key the zone states, read as stated (text, a number or a quantity)
+/// and cited as the zone's statement; a key the zone does not state is `null`.
+/// Without `value`, the zone's id. A zone the object may stand in but surely
+/// does not, or several it may, is not evaluated, never chosen.
 class ZoneExpression extends Expression {
   kind: "zone" = "zone"
-  /// Normalized JSON omits it when unset.
-  zone: String(!isBlank)?
-  /// Normalized JSON omits it when unset.
-  standsIn: String(!isBlank)?((this == null) != (zone == null))
-  /// Normalized JSON omits it when unset.
-  value: String(!isBlank)?
+
+  /// The kind of the zone the object stands in.
+  standsIn: Types.NonBlankText?
+
+  /// The key whose value is read; the zone's id without it.
+  value: Types.NonBlankText?
+
+  /// The id of the zone.
+  zone: Types.NonBlankText?
 }
 
-class NotExpression extends UnaryExpression {
+/// The opposite truth.
+class NotExpression extends Expression {
   kind: "not" = "not"
+  operand: Expression
 }
 
-class AndExpression extends ListExpression {
+/// True when every operand is.
+class AndExpression extends Expression {
   kind: "and" = "and"
+  operands: Listing<Expression>(!isEmpty)
 }
 
-class OrExpression extends ListExpression {
+/// True when some operand is.
+class OrExpression extends Expression {
   kind: "or" = "or"
+  operands: Listing<Expression>(!isEmpty)
 }
 
-/// `antecedent -> consequent`.
+/// `antecedent → consequent`.
 class ImpliesExpression extends Expression {
   kind: "implies" = "implies"
+
+  /// The condition.
   antecedent: Expression
+
+  /// What must hold where the condition does.
   consequent: Expression
 }
 
-class XorExpression extends BinaryExpression {
+/// True when exactly one side is.
+class XorExpression extends Expression {
   kind: "xor" = "xor"
+  left: Expression
+  right: Expression
 }
-
-/// The binary comparisons of a compare expression. The ordered operators
-/// also take dates and date-times, compared chronologically. `like` is a
-/// wildcard pattern (`*`, `?`, `\` escapes) and `matches` a regular
-/// expression, both over the whole text; `contains` asks whether the right
-/// text occurs in the left.
-typealias ExpressionComparison =
-  "equals" | "notEquals" | "lessThan" | "lessThanOrEquals" | "greaterThan"
-  | "greaterThanOrEquals" | "like" | "matches" | "contains"
 
 /// `left operator right`.
 class CompareExpression extends Expression {
   kind: "compare" = "compare"
-  operator: ExpressionComparison
   left: Expression
+
+  /// The comparison.
+  operator: ExpressionComparison
+
   right: Expression
+
   /// Whether text comparisons respect case; `false` folds both sides.
-  /// Normalized JSON omits the default `true`.
   caseSensitive: Boolean = true
 }
 
-/// `low <= operand <= high`, each bound inclusive unless stated otherwise.
-class BetweenExpression extends UnaryExpression {
+/// `low ≤ operand ≤ high`, each bound inclusive unless stated otherwise.
+class BetweenExpression extends Expression {
   kind: "between" = "between"
-  low: Expression
+
+  /// The upper bound.
   high: Expression
-  /// Normalized JSON omits the default `true`.
-  lowInclusive: Boolean = true
-  /// Normalized JSON omits the default `true`.
+
+  /// The lower bound.
+  low: Expression
+
+  operand: Expression
+
+  /// Whether the upper bound itself is allowed.
   highInclusive: Boolean = true
+
+  /// Whether the lower bound itself is allowed.
+  lowInclusive: Boolean = true
 }
 
 /// Whether `operand` equals one of `values`.
-class OneOfExpression extends UnaryExpression {
+class OneOfExpression extends Expression {
   kind: "oneOf" = "oneOf"
+  operand: Expression
+
+  /// The values allowed.
   values: Listing<Expression>(!isEmpty)
-  /// Normalized JSON omits the default `true`.
+
+  /// Whether text comparisons respect case; `false` folds both sides.
   caseSensitive: Boolean = true
 }
 
 /// Whether `operand` equals none of `values`.
-class NoneOfExpression extends UnaryExpression {
+class NoneOfExpression extends Expression {
   kind: "noneOf" = "noneOf"
+  operand: Expression
+
+  /// The values not allowed.
   values: Listing<Expression>(!isEmpty)
-  /// Normalized JSON omits the default `true`.
+
+  /// Whether text comparisons respect case; `false` folds both sides.
   caseSensitive: Boolean = true
 }
 
 /// Whether `operand` has a value: not `null`.
-class IsDefinedExpression extends UnaryExpression {
+class IsDefinedExpression extends Expression {
   kind: "isDefined" = "isDefined"
+  operand: Expression
 }
 
 /// Whether `operand` is `null`.
-class IsUndefinedExpression extends UnaryExpression {
+class IsUndefinedExpression extends Expression {
   kind: "isUndefined" = "isUndefined"
+  operand: Expression
 }
 
-/// One `when` -> `then` branch of an if expression.
-class Branch {
-  `when`: Expression
-  `then`: Expression
-}
-
-/// The `then` of the first branch whose `when` holds, else `else`. A ternary
-/// is the one-branch case.
+/// The `then` of the first branch whose `when` holds, else `else`. A ternary is
+/// the one-branch case.
 class IfExpression extends Expression {
   kind: "if" = "if"
+
+  /// The branches, tried in order.
   branches: Listing<Branch>(!isEmpty)
+
+  /// The value where no branch holds.
   `else`: Expression
 }
 
 /// The first operand that is not `null`.
-class CoalesceExpression extends ListExpression {
+class CoalesceExpression extends Expression {
   kind: "coalesce" = "coalesce"
+  operands: Listing<Expression>(!isEmpty)
 }
 
-class AddExpression extends BinaryExpression {
+/// The sum.
+class AddExpression extends Expression {
   kind: "add" = "add"
+  left: Expression
+  right: Expression
 }
 
-class SubtractExpression extends BinaryExpression {
+/// `left` minus `right`.
+class SubtractExpression extends Expression {
   kind: "subtract" = "subtract"
+  left: Expression
+  right: Expression
 }
 
-class MultiplyExpression extends BinaryExpression {
+/// The product.
+class MultiplyExpression extends Expression {
   kind: "multiply" = "multiply"
+  left: Expression
+  right: Expression
 }
 
-class DivideExpression extends BinaryExpression {
+/// `left` divided by `right`.
+class DivideExpression extends Expression {
   kind: "divide" = "divide"
+  left: Expression
+  right: Expression
 }
 
 /// Unary minus.
-class NegateExpression extends UnaryExpression {
+class NegateExpression extends Expression {
   kind: "negate" = "negate"
+  operand: Expression
 }
 
-class AbsExpression extends UnaryExpression {
+/// The size of a number without its sign.
+class AbsExpression extends Expression {
   kind: "abs" = "abs"
+  operand: Expression
 }
 
-class MinExpression extends ListExpression {
+/// The least operand.
+class MinExpression extends Expression {
   kind: "min" = "min"
+  operands: Listing<Expression>(!isEmpty)
 }
 
-class MaxExpression extends ListExpression {
+/// The greatest operand.
+class MaxExpression extends Expression {
   kind: "max" = "max"
+  operands: Listing<Expression>(!isEmpty)
 }
 
 /// `operand` rounded to the nearest multiple of `step`.
-class RoundExpression extends UnaryExpression {
+class RoundExpression extends Expression {
   kind: "round" = "round"
+  operand: Expression
+
+  /// The step rounded to.
   step: Expression
 }
 
-/// `operand` rounded down: to the greatest whole number not above it, or
-/// with a `step` of the operand's unit to the greatest multiple of `step`
-/// not above it, as a norm prescribes the direction.
-class FloorExpression extends UnaryExpression {
+/// `operand` rounded down: to the greatest whole number not above it, or with a
+/// `step` to the greatest multiple of `step` not above it.
+class FloorExpression extends Expression {
   kind: "floor" = "floor"
-  /// Normalized JSON omits it when unset: round to whole numbers.
+  operand: Expression
+
+  /// The step rounded to; whole numbers without it.
   step: Expression?
 }
 
 /// `operand` rounded up: to the least whole number not below it, or with a
-/// `step` of the operand's unit to the least multiple of `step` not below
-/// it, such as a required number of parking spaces.
-class CeilExpression extends UnaryExpression {
+/// `step` to the least multiple of `step` not below it.
+class CeilExpression extends Expression {
   kind: "ceil" = "ceil"
-  /// Normalized JSON omits it when unset: round to whole numbers.
+  operand: Expression
+
+  /// The step rounded to; whole numbers without it.
   step: Expression?
 }
 
-class SqrtExpression extends UnaryExpression {
+/// The square root.
+class SqrtExpression extends Expression {
   kind: "sqrt" = "sqrt"
+  operand: Expression
+}
+
+/// `base` raised to `exponent`, a plain number. A base with a unit takes a
+/// literal exponent that leaves whole unit exponents: the square of a length,
+/// or an area to the power 0.5.
+///
+/// Since format version 0.2.0.
+class PowerExpression extends Expression {
+  kind: "power" = "power"
+
+  /// What is raised.
+  base: Expression
+
+  /// The power it is raised to.
+  exponent: Expression
+}
+
+/// Euler's number raised to a plain number.
+///
+/// Since format version 0.2.0.
+class ExpExpression extends Expression {
+  kind: "exp" = "exp"
+  operand: Expression
+}
+
+/// The natural logarithm of a plain number.
+///
+/// Since format version 0.2.0.
+class LnExpression extends Expression {
+  kind: "ln" = "ln"
+  operand: Expression
+}
+
+/// The logarithm to base 10 of a plain number.
+///
+/// Since format version 0.2.0.
+class Log10Expression extends Expression {
+  kind: "log10" = "log10"
+  operand: Expression
 }
 
 /// The sine of a plane angle.
-class SinExpression extends UnaryExpression {
+class SinExpression extends Expression {
   kind: "sin" = "sin"
+  operand: Expression
 }
 
 /// The cosine of a plane angle.
-class CosExpression extends UnaryExpression {
+class CosExpression extends Expression {
   kind: "cos" = "cos"
+  operand: Expression
 }
 
 /// The tangent of a plane angle.
-class TanExpression extends UnaryExpression {
+class TanExpression extends Expression {
   kind: "tan" = "tan"
+  operand: Expression
 }
 
 /// The plane angle of the vector `(x, y)`.
 class Atan2Expression extends Expression {
   kind: "atan2" = "atan2"
-  y: Expression
+
+  /// The run.
   x: Expression
+
+  /// The rise.
+  y: Expression
 }
 
-/// How a slope is stated: `ratio`, rise over run; `percent`, rise over run
-/// times 100; `angle`, the inclination, a plane angle.
-typealias SlopeForm = "ratio" | "percent" | "angle"
-
 /// A slope restated in another form: `1:12` as a ratio is `8.33` as a
-/// percentage and about `4.76` degrees as an angle.
-class ConvertSlopeExpression extends UnaryExpression {
+/// percentage and about `4.76°` as an angle.
+class ConvertSlopeExpression extends Expression {
   kind: "convertSlope" = "convertSlope"
+
+  /// How `operand` states the slope.
   from: SlopeForm
+
+  operand: Expression
+
+  /// How the result states it.
   to: SlopeForm
 }
 
-/// `operand` restated in `unit`, a written unit of the same dimension such
-/// as `mm`, `cm` or `%`: the same value, shown in that unit. The checking
-/// application checks the unit and its dimension.
-class InUnitExpression extends UnaryExpression {
+/// `operand` restated in `unit` (`mm`, `cm`, `%`), a written unit of the same
+/// dimension: the same value, shown in that unit.
+class InUnitExpression extends Expression {
   kind: "inUnit" = "inUnit"
-  unit: String(!isBlank)
+  operand: Expression
+
+  /// The unit, such as `mm`.
+  unit: Types.NonBlankText
 }
 
-/// What an aggregate computes over its members.
-///
-/// - `count`, how many members there are, takes no `value`.
-/// - `sum`, `min`, `max` and `average` combine the members' values.
-/// - `any`, `all` and `none` test the members' truth `value`; `all` needs a
-///   member.
-/// - `distinctCount` counts the members' distinct values.
-typealias AggregateFunction =
-  "count" | "sum" | "min" | "max" | "average" | "any" | "all" | "none" | "distinctCount"
-
-/// The objects an aggregate ranges over, tagged by `kind`.
-abstract class AggregateSource {
-  kind: String
-}
-
-/// The objects a relationship path reaches from the object in scope, its
-/// steps written as a related selector's.
-class PathSource extends AggregateSource {
-  kind: "path" = "path"
-  path: Listing<String(!isEmpty)>(!isEmpty)
-}
-
-/// The members of the derived group of the ruleset's `grouping` the object in
-/// scope is, or belongs to.
-class GroupSource extends AggregateSource {
-  kind: "group" = "group"
-  grouping: Types.GroupingId
-}
-
-/// Every object the selector selects, the object in scope included when it is
-/// selected: the counterparts of a pair rule.
-class SelectorSource extends AggregateSource {
-  kind: "selector" = "selector"
-  selector: Selectors.Selector
-}
-
-/// The members the checking application measures of the object in scope, by
-/// a measured member list written `name[;key=value...]`, such as `steps`. The
-/// object in scope stays the owner; the aggregate's `value` reads each
-/// member's fields in the reserved set `axioval:member`. It takes no `where`:
-/// a condition on members is part of the value.
-class MeasuredSource extends AggregateSource {
-  kind: "measured" = "measured"
-  name: String(isMeasuredMembers(this))
-}
-
-/// An aggregate over the objects `over` reaches from the object in scope,
-/// those `where` selects: `value` is evaluated with each member in scope. A
-/// member whose membership cannot be decided widens the result or leaves it
-/// not evaluated, never dropped.
+/// An aggregate over the objects `over` reaches from the object in scope, those
+/// `where` selects: `value` is evaluated with each member in scope. A member
+/// whose membership cannot be decided widens the result or leaves it not
+/// evaluated, never dropped.
 class AggregateExpression extends Expression {
   kind: "aggregate" = "aggregate"
+
+  /// What is computed.
   `function`: AggregateFunction
+
+  /// The members.
   over: AggregateSource
-  /// The members' filter. Normalized JSON omits it when unset; an aggregate
-  /// over measured members takes none.
-  `where`: Selectors.Selector?(this == null || !(over is MeasuredSource))
-  /// Required unless the aggregate counts, and rejected on a count.
-  /// Normalized JSON omits it when unset.
-  value: Expression?((`function` == "count") == (this == null))
+
+  /// What is aggregated, evaluated with each member in scope; `count` takes none.
+  value: Expression?
+
+  /// Which of the members count; all without it.
+  where: Selectors.Selector?
 }
 
-/// The `value` of the member whose `by`, a number, is least, among the
-/// objects `over` reaches that `where` selects, as an aggregate ranges over
-/// them: `by` and `value` are evaluated with each member in scope, so
-/// `value` reads the chosen member's other values, and over measured members
-/// both reach its fields in `axioval:member`. Where intervals overlap, every
-/// member that may be the least is chosen: the value is the one they agree
-/// on, otherwise not evaluated, never one picked by order.
+/// The `value` of the member whose `by` is least, among the objects `over`
+/// reaches that `where` selects; `by` and `value` are evaluated with each
+/// member in scope, so `value` reads the chosen member's other values. Where
+/// intervals overlap, every member that may be the least is chosen: the value
+/// is the one they agree on (an interval holding each of their numbers),
+/// otherwise not evaluated, and a finding names them.
 class ArgminExpression extends Expression {
   kind: "argmin" = "argmin"
-  over: AggregateSource
-  /// The members' filter. Normalized JSON omits it when unset; measured
-  /// members take none.
-  `where`: Selectors.Selector?(this == null || !(over is MeasuredSource))
+
+  /// What is compared.
   by: Expression
+
+  /// The members.
+  over: AggregateSource
+
+  /// What is read of the chosen member.
   value: Expression
+
+  /// Which of the members count; all without it.
+  where: Selectors.Selector?
 }
 
-/// `ArgminExpression` for the member whose `by` is greatest: the steepest
-/// roof face, the longest escape route.
+/// `argmin` for the member whose `by` is greatest.
 class ArgmaxExpression extends Expression {
   kind: "argmax" = "argmax"
-  over: AggregateSource
-  /// The members' filter. Normalized JSON omits it when unset; measured
-  /// members take none.
-  `where`: Selectors.Selector?(this == null || !(over is MeasuredSource))
+
+  /// What is compared.
   by: Expression
+
+  /// The members.
+  over: AggregateSource
+
+  /// What is read of the chosen member.
   value: Expression
+
+  /// Which of the members count; all without it.
+  where: Selectors.Selector?
 }
 
 /// `function` over the consecutive pairs of the members `over` reaches that
-/// `where` selects, ordered by `by`, a number such as a station, an
-/// elevation or a sequence number, ascending: consecutive risers, storeys
-/// stacked by elevation. `value` is evaluated once per pair with the later
-/// member in scope; `PreviousExpression` reads the earlier one and
-/// `NextExpression` the later one. A pair whose order the intervals of `by`
-/// leave undecided is not evaluated, never ordered by a guess. A `count`
-/// takes no `value` and counts one pair fewer than the members.
+/// `where` selects, ordered by `by` ascending (a station, an elevation, a
+/// sequence number), evaluated with each member in scope. `value` is evaluated
+/// once per pair with the later member in scope; `previous` reads the earlier
+/// one. A pair whose order the intervals of `by` leave undecided is not
+/// evaluated, never ordered by a guess, and a finding names the pairs that
+/// decide it.
 class PairsExpression extends Expression {
   kind: "pairs" = "pairs"
-  `function`: AggregateFunction
-  over: AggregateSource
-  /// The members' filter. Normalized JSON omits it when unset; measured
-  /// members take none.
-  `where`: Selectors.Selector?(this == null || !(over is MeasuredSource))
+
+  /// What the members are ordered by.
   by: Expression
-  /// Required unless it counts, and rejected on a count. Normalized JSON
-  /// omits it when unset.
-  value: Expression?((`function` == "count") == (this == null))
+
+  /// What is computed.
+  `function`: AggregateFunction
+
+  /// The members.
+  over: AggregateSource
+
+  /// What is aggregated, evaluated once per pair; `count` takes none.
+  value: Expression?
+
+  /// Which of the members count; all without it.
+  where: Selectors.Selector?
 }
 
-/// `operand` evaluated with the earlier member of the pair in scope. The
-/// binder accepts it only within the `value` of a `PairsExpression`, outside
-/// any aggregate, `argmin`, `argmax` or `pairs` nested there.
-class PreviousExpression extends UnaryExpression {
+/// `operand` evaluated with the earlier member of the pair in scope; only
+/// within the `value` of a `pairs`.
+class PreviousExpression extends Expression {
   kind: "previous" = "previous"
+  operand: Expression
 }
 
-/// `operand` evaluated with the later member of the pair in scope, the one a
-/// `pairs` value reads anyway, so a pair can be written symmetrically. The
-/// binder accepts it where it accepts `PreviousExpression`.
-class NextExpression extends UnaryExpression {
+/// `operand` evaluated with the later member of the pair in scope (the one a
+/// `pairs` value reads anyway), so a pair can be written symmetrically; only
+/// within the `value` of a `pairs`.
+class NextExpression extends Expression {
   kind: "next" = "next"
+  operand: Expression
 }
 
 /// How the rule `rule` of the same ruleset judged the object in scope: true
-/// when it passed it, false when it reported a finding about it, `null` when
-/// it did not select it, and not evaluated when it left it open. `null`
-/// decides no requirement: guard a reading with `SelectedExpression`.
+/// when it passed it, false when it reported a finding about it, `null` when it
+/// did not select it, and not evaluated when it left it open or could not
+/// decide whether it selected it. `null` decides no requirement: guard a
+/// reading with `selected`.
 class RuleOutcomeExpression extends Expression {
   kind: "ruleOutcome" = "ruleOutcome"
+
+  /// The id of the other rule.
   rule: Types.Identifier
 }
 
@@ -598,78 +653,184 @@ class RuleOutcomeExpression extends Expression {
 /// true or false, and not evaluated when it could not decide.
 class SelectedExpression extends Expression {
   kind: "selected" = "selected"
+
+  /// The id of the other rule.
   rule: Types.Identifier
 }
 
-/// How many findings the rule `rule` reported about the object in scope: 0
-/// when it passed or did not select it.
+/// How many findings the rule `rule` reported about the object in scope: 0 when
+/// it passed or did not select it.
 class FindingCountExpression extends Expression {
   kind: "findingCount" = "findingCount"
+
+  /// The id of the other rule.
   rule: Types.Identifier
 }
 
-/// The greatest graded deviation of the rule `rule`'s findings about the
-/// object in scope, a plain number; `null` when it reported none graded.
+/// The greatest graded deviation (how far a value misses its bound, relative to
+/// it) of the rule `rule`'s findings about the object in scope, a plain number;
+/// `null` when it reported none graded.
 class DeviationExpression extends Expression {
   kind: "deviation" = "deviation"
+
+  /// The id of the other rule.
   rule: Types.Identifier
 }
 
-class ConcatExpression extends ListExpression {
+/// The texts joined.
+class ConcatExpression extends Expression {
   kind: "concat" = "concat"
+  operands: Listing<Expression>(!isEmpty)
 }
 
 /// The number of characters of a text.
-class LengthExpression extends UnaryExpression {
+class LengthExpression extends Expression {
   kind: "length" = "length"
+  operand: Expression
 }
 
-class LowerExpression extends UnaryExpression {
+/// The text in lower case.
+class LowerExpression extends Expression {
   kind: "lower" = "lower"
+  operand: Expression
 }
 
-class UpperExpression extends UnaryExpression {
+/// The text in upper case.
+class UpperExpression extends Expression {
   kind: "upper" = "upper"
+  operand: Expression
 }
 
-class TrimExpression extends UnaryExpression {
+/// The text without surrounding whitespace.
+class TrimExpression extends Expression {
   kind: "trim" = "trim"
+  operand: Expression
 }
 
-/// Select the objects for which `expression`, a truth, holds.
+/// The part of a text the one capture group of `pattern` matches, the pattern
+/// matching the whole text as the `matches` comparison does; `null` where it
+/// does not match, or its group took no part.
 ///
-/// It is evaluated per candidate object with three-valued truth: true
-/// selects, false and `null` do not, and a value that cannot be obtained or
-/// decided leaves the object not evaluated, never skipped. It reads
-/// properties, measured and derived values, never a rule's parameters.
-class ExpressionSelector extends Selectors.Selector {
-  kind: "expression" = "expression"
-  expression: Expression
+/// Since format version 0.2.0.
+class ExtractExpression extends Expression {
+  kind: "extract" = "extract"
+  operand: Expression
+
+  /// A regular expression with one capture group.
+  pattern: String
+
+  /// Whether the pattern respects case.
+  caseSensitive: Boolean = true
 }
 
-/// An expression carried as the value of an `expression` parameter, which
-/// the rule's capability evaluates per object.
+/// The plain number the whole text states, in digits.
+///
+/// Since format version 0.2.0.
+class ToNumberExpression extends Expression {
+  kind: "toNumber" = "toNumber"
+  operand: Expression
+
+  /// What separates the decimals; a point unless stated.
+  decimalSeparator: DecimalSeparator = "point"
+}
+
+/// The whole days from one date to another, or from one date-time to another:
+/// negative where `to` is the earlier.
+///
+/// Since format version 0.2.0.
+class DaysBetweenExpression extends Expression {
+  kind: "daysBetween" = "daysBetween"
+
+  /// The first date.
+  from: Expression
+
+  /// The second date.
+  to: Expression
+}
+
+/// The date or date-time a whole number of calendar months later, or earlier
+/// for a negative one; the last day of the month where it has no such day.
+///
+/// Since format version 0.2.0.
+class AddMonthsExpression extends Expression {
+  kind: "addMonths" = "addMonths"
+
+  /// How many months, a whole number.
+  months: Expression
+
+  operand: Expression
+}
+
+/// One `when` → `then` branch of an `if`.
+class Branch {
+  /// The value where the condition holds.
+  then: Expression
+
+  /// The condition.
+  `when`: Expression
+}
+
+/// The objects an `aggregate` ranges over.
+abstract class AggregateSource {
+  kind: String
+}
+
+/// The objects a relationship path reaches from the object in scope, its steps
+/// written as a `related` selector's.
+class PathSource extends AggregateSource {
+  kind: "path" = "path"
+
+  /// The steps, walked one after another.
+  path: Listing<Selectors.RelationshipStep>(!isEmpty)
+}
+
+/// The members of the derived group of `grouping` the object in scope is, or
+/// belongs to.
+class GroupSource extends AggregateSource {
+  kind: "group" = "group"
+
+  /// The id of the grouping.
+  grouping: Types.DerivedId
+}
+
+/// Every object of the project the selector selects, the object in scope
+/// included when it is selected: the counterparts of a pair rule.
+class SelectorSource extends AggregateSource {
+  kind: "selector" = "selector"
+
+  /// The objects.
+  selector: Selectors.Selector
+}
+
+/// The members an engine measures of the object in scope, such as a flight's
+/// `steps`, by a list of the measured registry written `name[;key=value...]`.
+/// The object in scope stays the owner; `value` reads each member's fields in
+/// the set `axioval:member`. It takes no `where`: a condition on members is
+/// part of the value.
+class MeasuredSource extends AggregateSource {
+  kind: "measured" = "measured"
+
+  /// The member list, with its parameters: `name[;key=value...]`.
+  name: Types.NonBlankText
+}
+
+/// An expression the check evaluates per object; its types are checked before
+/// anything is evaluated.
 class ExpressionValue extends Values.ParameterValue {
   type: "expression" = "expression"
   value: Expression
 }
 
-/// Render an expression node with its fields in declaration order, `label`
-/// last, without unset fields, the default `true` of `caseSensitive`,
-/// `lowInclusive` and `highInclusive` or the default `false` of `clamp`,
-/// `interpolateRow` and `interpolateColumn`, and with a lookup's `keys`
-/// ordered by column ID, as the checking application writes it.
-const function normalizedExpression(expression: Expression): Map<String, Any> =
-  let (fields = expression.toMap().filter((key, value) ->
-    key != "label"
-      && value != null
-      && !(Set("caseSensitive", "lowInclusive", "highInclusive").contains(key) && value == true)
-      && !(Set("clamp", "interpolateRow", "interpolateColumn").contains(key) && value == false)
-  ))
-  let (ordered =
-    if (expression is LookupExpression)
-      let (keys = expression.keys.toMap())
-        fields.put("keys", keys.keys.toList().sort().fold(Map(), (map, key) -> map.put(key, keys[key])))
-    else fields
-  )
-    if (expression.label == null) ordered else ordered.put("label", expression.label)
+/// Objects for which `expression`, a truth, holds.
+///
+/// It is evaluated per candidate object with three-valued truth: true selects,
+/// false and `null` do not, and a value that cannot be read or decided (a
+/// measured interval straddling a bound) leaves the object not evaluated, never
+/// skipped. It reads properties, measured and derived values, never a rule's
+/// parameters; its types are checked before anything is evaluated.
+class ExpressionSelector extends Selectors.Selector {
+  kind: "expression" = "expression"
+
+  /// The condition, a truth.
+  expression: Expression
+}

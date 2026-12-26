@@ -8,12 +8,10 @@
         "sha256": "8325178e123f97ef2a12a8d5a0f69eff94c28d49c3b72bd835b96a057db8cfa2"
       }
     },
-    "package://openbimrs.github.io/pkl/openbim.geometry@0": {
-      "type": "remote",
-      "uri": "projectpackage://openbimrs.github.io/pkl/openbim.geometry@0.1.0",
-      "checksums": {
-        "sha256": "41384a1c77cc084d46c04fa5f11d32107e6d66046363039dc915d6371d217e9b"
-      }
+    "package://axioval.github.io/mcs/axioval.mcs@0": {
+      "type": "local",
+      "uri": "projectpackage://axioval.github.io/mcs/axioval.mcs@0.2.0",
+      "path": "schema"
     }
   }
 }

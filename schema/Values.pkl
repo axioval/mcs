@@ -1,154 +1,176 @@
-module axioval.schema.Values
+/// The values of parameters.
+///
+/// Written by `scripts/pkl_schema.py` from `contract/mcs.schema.json`.
+module axioval.mcs.Values
 
 import "Types.pkl"
 
+/// An ISO 8601 calendar date, `YYYY-MM-DD`, optionally with a time zone `Z` or
+/// `±hh:mm`.
+typealias Date = String(matches(Regex(#"[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(Z|[+-](0[0-9]|1[0-3]):[0-5][0-9]|[+-]14:00)?"#)))
+
+/// An ISO 8601 date-time with an explicit UTC offset,
+/// `YYYY-MM-DDThh:mm:ss[.f](Z|±hh:mm)`.
+typealias DateTime = String(matches(Regex(#"[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,9})?(Z|[+-](0[0-9]|1[0-3]):[0-5][0-9]|[+-]14:00)"#)))
+
+/// The kind of every cell in one table column.
+///
+/// Cells reuse the scalar value variants: a `string` or `textPattern` cell is a
+/// `string` value, a `selector` cell a `selector` value, and so on. A text
+/// pattern is a whole-value wildcard pattern (`*` any run, `?` one character,
+/// `\` escapes the next character).
+///
+/// - `date`: A calendar day, written as a `date` value.
+/// - `dateTime`: An instant with its UTC offset, written as a `dateTime` value.
+typealias ColumnKind = "string" | "textPattern" | "number" | "quantity" | "integer" | "boolean" | "selector" | "reference" | "date" | "dateTime"
+
+/// The value of a parameter, tagged by its `type`.
 abstract class ParameterValue {
   type: String
 }
 
+/// Text.
 class StringValue extends ParameterValue {
   type: "string" = "string"
   value: String
 }
 
+/// A truth.
 class BooleanValue extends ParameterValue {
   type: "boolean" = "boolean"
   value: Boolean
 }
 
+/// A whole number.
 class IntegerValue extends ParameterValue {
   type: "integer" = "integer"
   value: Int
 }
 
+/// A number without a unit.
 class NumberValue extends ParameterValue {
   type: "number" = "number"
   value: Number
 }
 
+/// A number with its unit.
 class QuantityValue extends ParameterValue {
   type: "quantity" = "quantity"
+
+  /// The unit, such as `mm`, `m2` or `W/(m2.K)`.
+  unit: Types.NonBlankText
+
   value: Number
-  unit: String
 }
 
+/// One of a set of names.
 class EnumValue extends ParameterValue {
   type: "enum" = "enum"
-  value: Types.Identifier
+  value: String
 }
 
+/// An ISO 8601 calendar date, `YYYY-MM-DD`; any other text is refused.
+class DateValue extends ParameterValue {
+  type: "date" = "date"
+  value: Date
+}
+
+/// An ISO 8601 date-time with an explicit UTC offset,
+/// `YYYY-MM-DDThh:mm:ss[.f](Z|±hh:mm)`; a date-time without an offset is
+/// refused.
+class DateTimeValue extends ParameterValue {
+  type: "dateTime" = "dateTime"
+  value: DateTime
+}
+
+/// The id of something, such as a template's.
 class ReferenceValue extends ParameterValue {
   type: "reference" = "reference"
-  value: Types.QualifiedIdentifier
+  value: String
 }
 
+/// An object type.
 class ObjectTypeReferenceValue extends ParameterValue {
   type: "objectTypeReference" = "objectTypeReference"
+
+  /// The id of the object type.
   objectType: Types.QualifiedIdentifier
+
+  /// Whether its subtypes count too.
   includeSubtypes: Boolean = true
 }
 
-/// A canonical property concept with an optional container qualifier.
-/// Omit `propertySet` to resolve the property regardless of container. Supply it
-/// when membership in that exact property set is part of the requirement.
+/// A property.
 class PropertyReferenceValue extends ParameterValue {
   type: "propertyReference" = "propertyReference"
-  /// A property concept, in the reserved set `axioval:classification` the ID
-  /// of a classification of the same ruleset, or in the reserved set
-  /// `axioval:measured` a measured name such as `extent_z` or
-  /// `boundary_area;kind=IfcWall`.
-  property: String(Types.isPropertyName(propertySet, this))
-  /// A property-set concept, or a reserved set such as `axioval:attributes`,
-  /// which binds to itself while `property` stays a property concept.
+
+  /// The id of the property, or a name in a reserved set.
+  property: Types.NonBlankText
+
+  /// The property set it must lie in, or a reserved set; without it, it counts
+  /// wherever it lies.
   propertySet: Types.QualifiedIdentifier?
 }
 
-/// A calendar day of the proleptic Gregorian calendar in the years 0000 to
-/// 9999, written `YYYY-MM-DD` as `xs:date` writes it, optionally followed by
-/// the time zone it is stated in, `Z` or `±hh:mm` of at most 14 hours. The
-/// binder refuses a day that does not exist, such as `2026-02-29`, and `-00:00`.
-/// A date with a time zone never equals one without: XML Schema leaves them
-/// unordered unless more than 14 hours apart.
-class DateValue extends ParameterValue {
-  type: "date" = "date"
-  value: String(matches(Regex(#"[0-9]{4}-[0-9]{2}-[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})?"#)))
-}
-
-/// An instant with the UTC offset it is stated in, written
-/// `YYYY-MM-DDThh:mm:ss`, an optional fraction of one to nine digits, and `Z`
-/// or `±hh:mm`, as `xs:dateTime` writes it. The offset is required and at most
-/// 14 hours; the binder refuses `-00:00`, `24:00:00`, leap seconds, and days or
-/// times that do not exist.
-class DateTimeValue extends ParameterValue {
-  type: "dateTime" = "dateTime"
-  value: String(matches(Regex(#"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})"#)))
-}
-
+/// Texts.
 class StringListValue extends ParameterValue {
   type: "stringList" = "stringList"
   value: Listing<String>
 }
 
+/// Ids.
 class ReferenceListValue extends ParameterValue {
   type: "referenceList" = "referenceList"
-  value: Listing<Types.QualifiedIdentifier>
+  value: Listing<String>
 }
 
-/// Rows of a `table` parameter, in declared order. Each row maps column IDs to
-/// cells of the column's kind; a `textPattern` cell is a `StringValue`.
+/// Rows of a `table` parameter, in declared order.
 class TableValue extends ParameterValue {
   type: "table" = "table"
-  value: Listing<Mapping<Types.Identifier, ParameterValue>>
+  value: Listing<Mapping<String, ParameterValue>>
 }
 
-/// The kinds a column of a table file may have: every table column kind but
-/// `selector`, which a data file cannot hold.
-typealias TableFileColumnKind = "string" | "textPattern" | "number" | "quantity" | "integer" | "boolean" | "reference" | "date" | "dateTime"
-
-/// One column of a `TableFileValue`: the table column `id` it fills, its
-/// `kind`, which must be that column's, the file's `header` naming it, and
-/// for a `quantity` column the `unit` every cell is stated in.
-class TableFileColumn {
-  id: Types.Identifier
-  /// The header naming the column in the file; its `id` when unset.
-  /// Normalized JSON omits it when unset.
-  header: String(!isEmpty)?
-  /// A `quantity` column states its `unit`, and no other column does.
-  kind: TableFileColumnKind((this == "quantity") == (unit != null))
-  /// Normalized JSON omits it when unset.
-  unit: String(!isBlank)?
-}
-
-/// Rows of a `table` parameter taken from a data file shipped in the package
-/// instead of listed: a UTF-8 CSV file, or one named `sheet` of an `.xlsx`
-/// workbook. Allowed wherever a `TableValue` is.
-///
-/// `path` is relative to the package root, `/`-separated, without empty, `.`
-/// or `..` segments. `sha256` is the lowercase hex SHA-256 of the file's
-/// bytes, which pins the exact data the package was reviewed with; Pkl cannot
-/// open the file, so the author states it and the binder and packer verify
-/// it. `columns` declares every column of the file. The first row that is
-/// not blank is the header; every later one is a row bound exactly as the
-/// same row written inline. The file is data and is never executed.
+/// Rows of a `table` parameter kept in a file of the package: a CSV file, or
+/// one named sheet of an xlsx workbook. `sha256` pins the bytes the package was
+/// reviewed with. `columns` declares every column of the file: its header, the
+/// table column it fills and that column's kind. The rows bind exactly as the
+/// same rows written inline, and the file is data, never code.
 class TableFileValue extends ParameterValue {
   type: "tableFile" = "tableFile"
-  path: String(isTableFilePath(this))
-  /// The sheet of an `.xlsx` workbook; a CSV file has none. Normalized JSON
-  /// omits it when unset.
-  sheet: String(!isEmpty)?(path.endsWith(".xlsx") == (this != null))
-  sha256: String(matches(Regex(#"[0-9a-f]{64}"#)))
-  columns: Listing<TableFileColumn>(
-    !isEmpty,
-    isDistinctBy((it) -> it.id),
-    isDistinctBy((it) -> it.header ?? it.id)
-  )
+
+  /// Every column of the file.
+  columns: Listing<TableFileColumn>(!isEmpty, isDistinctBy((it) -> it.id))
+
+  /// The file in the package, a `.csv` or `.xlsx` one.
+  path: Types.PackagePath
+
+  /// The SHA-256 of the file.
+  sha256: Types.Sha256
+
+  /// The sheet of an xlsx workbook; a CSV file has none.
+  sheet: Types.NonBlankText?
 }
 
-/// Whether `path` names a `.csv` or `.xlsx` file inside the package: relative,
-/// `/`-separated, without empty, `.` or `..` segments, backslashes or `:`.
-const function isTableFilePath(path: String): Boolean =
-  (path.endsWith(".csv") || path.endsWith(".xlsx"))
-    && !path.contains("\\")
-    && !path.contains(":")
-    && !path.contains("\u{0}")
-    && path.split("/").every((segment) -> segment != "" && segment != "." && segment != "..")
+/// One column of a `tableFile`: the table column `id` it fills, its `kind`
+/// (which must be the parameter column's), the file's header naming it (`id`
+/// when omitted) and, for a `quantity` column, the unit every cell is stated
+/// in.
+///
+/// A `selector` column cannot be read from a file.
+class TableFileColumn {
+  /// Its id.
+  id: Types.Identifier
+
+  /// The kind of its cells.
+  kind: ColumnKind
+
+  /// The header naming it in the file; its id when left out.
+  header: Types.NonBlankText?
+
+  /// The unit its cells are stated in.
+  unit: Types.NonBlankText?
+}
+
+/// A literal: one value of a scalar `ParameterValue` kind, in the same wire
+/// form. Lists, tables, references and selectors are not literals.
+typealias ScalarValue = BooleanValue | IntegerValue | NumberValue | QuantityValue | StringValue | EnumValue | DateValue | DateTimeValue

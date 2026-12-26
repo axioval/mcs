@@ -1,30 +1,39 @@
 # Axioval MCS
 
-This repository owns the Model Checking Specification: the vendor-neutral authoring schema, deterministic transport, and normalized interchange contract used by Axioval-compatible validation applications.
+This repository owns the Model Checking Specification: the format in which
+rules for building models are written down and shared.
 
-## Boundaries
+## Where things are
 
-- `schema/` contains reusable object/property vocabularies, typed Pkl contracts, selectors, definitions, rulesets, and the static registry manifest schema.
-- `docs/` is the MkDocs Material source; root community files are included into the site rather than duplicated.
-- `examples/` is the only place in this repository where concrete rule instances may appear.
-- `tests/` verifies successful evaluation, rejection of invalid input, and deterministic JSON output.
-- Do not add production rulesets here. Official and community rulesets live in separate repositories and have the same trust level.
-- Do not add IFC import or geometry implementations. Those belong to `openbimrs/ifc` and `axiolid/axiolid-kernel`; this repository describes validation data only.
+- `contract/` states the format as data: JSON Schemas, and registries of the
+  checks, measured values and relationships. Everything else follows it.
+- `conformance/` holds the packages and archives a reader must accept or refuse;
+  see its README.
+- `schema/` is the Pkl package `axioval.mcs`. Its modules are written by
+  `scripts/pkl_schema.py`; never edit them. Only `schema/adapters/` is by hand.
+- `scripts/` holds the tool `mcs` (`mcs.py`, `packages.py`, `contract.py`), the
+  generators and the gate.
+- `examples/` holds small packages with tests. Concrete rules appear only here
+  and in `conformance/`; official and community rule sets live elsewhere and
+  have the same trust.
+- `docs/` is the MkDocs source; see its AGENTS.md.
 
-## Contract
+## Rules
 
-Pkl is the authoring frontend. Evaluation produces candidate JSON; `scripts/validate.py` resolves definition packages and performs fail-closed parameter/selector binding before the result is considered portable normalized data. Authoring functions and templates must lower to declarative data; applications must never depend on executing package-specific logic during model checking.
-
-Named applicability groups and requirement target IDs describe participating
-populations and expected states; they do not replace trusted capability
-execution. Structured sources and citations are declarative provenance metadata;
-unknown references fail binding, and resolved citations never affect applicability,
-evidence, verdicts, or legal status. Explanatory images are inert
-package-contained data with localized accessibility text and must pass path,
-media, and content validation.
+- The format is stated once. Nothing here states a second time what the contract
+  says, and nothing decides what only an engine can: `mcs pack` and `verify` ask
+  the program `axioval`.
+- A valid document stays valid. A new part gets `x-since` with the coming
+  version, a description, its German text in `contract/mcs.schema.de.json`, and
+  conformance cases.
+- The engine drives most changes; `CONTRIBUTING.md` tells how both repositories
+  change together.
+- Packages are data. No reader ever runs code of a package.
+- No IFC import, geometry or checking algorithms here.
 
 ## Validation
 
-Run `./scripts/check.sh` for schema, binder, snapshot, and deterministic MCS transport validation. The repository pins Pkl in `.pkl-version` and CI uses the same version. `scripts/mcs.py` packs source plus normalized declarative JSON; `inspect` never executes Pkl, while `verify` re-evaluates and binds extracted source before certification.
-
-Run `npx --yes markdownlint-cli2@0.18.1`, install `requirements-docs.txt`, and run `mkdocs build --strict` for documentation. GitHub Pages deploys only the linted, strict bilingual build from `main`; the build hook verifies that every Pkl fence contains syntax tokens.
+Run `./scripts/check.sh`, with the engine's `axioval` on the `PATH` or named by
+`AXIOVAL` to run the examples too. For the documentation run
+`npx --yes markdownlint-cli2@0.18.1`, install `requirements-docs.txt` and run
+`mkdocs build --strict`.

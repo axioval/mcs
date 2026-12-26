@@ -1,18 +1,10 @@
-# IFC geometry clearance example
+# Clearance example
 
-This example demonstrates the authoring boundary:
+Pipe segments keep 200 mm clear of walls on their left and right. The engine
+measures the bodies; the package only names its check
+`axioval:capability.component-clearance` and sets the parameters.
 
-- `openbim.ifc` owns exact IFC4X3 entity names and release identity;
-- the Axioval engine owns `axioval:capability.component-clearance`, whose
-  whole parameter signature the rule definition declares;
-- MCS owns the rule definition, applicability, parameters, and normalized output.
+`tests/pipes.pkl` has one pipe 100 mm from a wall, which the rule must find, and
+one with room around it.
 
-The rule asks for a volume 200 mm deep, as wide and as high as each pipe
-segment, on its left and right, free of walls. The package does **not** claim
-that this defines a particular geometric algorithm. Implementations must
-satisfy the capability contract and report their own scoped conformance.
-
-`schema/adapters/Geometry.pkl` still lowers `openbim.geometry` capability IDs
-such as `openbim.geometry:clearance.directional`, but no engine executes those
-IDs today. A definition meant for the Axioval engine names the engine's
-capability, here `axioval:capability.component-clearance`.
+It is a teaching example, not a rule for production.

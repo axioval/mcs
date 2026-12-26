@@ -1,25 +1,19 @@
-amends "../../schema/RuleSets.pkl"
+/// What one project expects of the objects of DIN 276 cost group 331.
+amends "@mcs/RuleSets.pkl"
 
-import "../../schema/Types.pkl"
-import "../../schema/Values.pkl"
-import "../../schema/Selectors.pkl"
-import "../../schema/SelectorValues.pkl"
-import "../../schema/RuleSets.pkl"
-import "../../schema/Citations.pkl"
+import "@mcs/Citations.pkl"
+import "@mcs/Selectors.pkl"
+import "@mcs/SelectorValues.pkl"
+import "@mcs/Values.pkl"
 
-local function text(en: String, de: String): Types.LocalizedText = new Types.LocalizedText {
-  default = en
-  translations { ["de"] = de }
-}
-
-package = new Types.PackageMetadata {
+package {
   id = "axioval:example.din-276-331"
-  version = "0.1.0"
-  name = new Types.LocalizedText {
+  version = "0.2.0"
+  name {
     default = "DIN 276 KG 331 load-bearing external wall example"
     translations { ["de"] = "DIN-276-KG-331-Beispiel für tragende Außenwände" }
   }
-  description = new Types.LocalizedText {
+  description {
     default = "Instructional DIN 276 KG 331 rule instances."
     translations { ["de"] = "Lehrbeispiele für Regelinstanzen zur DIN 276 KG 331." }
   }
@@ -29,11 +23,10 @@ package = new Types.PackageMetadata {
 }
 
 sources {
-  ["urn:din:276:2018-12"] = new Citations.Source {
-    id = "urn:din:276:2018-12"
+  ["urn:din:276:2018-12"] {
     kind = "standard"
     designation = "DIN 276:2018-12"
-    title = new Types.LocalizedText {
+    title {
       default = "Building costs"
       translations { ["de"] = "Kosten im Bauwesen" }
     }
@@ -43,75 +36,71 @@ sources {
   }
 }
 
-definitionPackages {
-  "axioval:example.din-276-331-definitions"
-}
+definitionPackages { "axioval:example.din-276-331-definitions" }
 
 local kg331Objects = new Selectors.ClassificationSelector {
   system = "DIN 276:2018-12"
   code = "331"
-  includeDescendants = false
 }
 
-local projectMappingNote = text(
-  "KG 331 is the cited classification item; the IFC mapping is project-defined.",
-  "KG 331 ist die zitierte Kostengruppe; die IFC-Zuordnung ist projektdefiniert."
-)
+local kg331 = new Citations.Citation {
+  id = "cost-group"
+  sourceId = "urn:din:276:2018-12"
+  locators { new { kind = "item"; value = "KG 331" } }
+  note {
+    default = "KG 331 is the cited classification item; the IFC mapping is project-defined."
+    translations {
+      ["de"] = "KG 331 ist die zitierte Kostengruppe; die IFC-Zuordnung ist projektdefiniert."
+    }
+  }
+}
 
-root = new RuleSets.RuleFolder {
+root {
   id = "din-276-331"
-  name = text(
-    "Instructional project profile for DIN 276 KG 331",
-    "Lehrbeispiel eines Projektprofils für DIN 276 KG 331"
-  )
-  description = text(
-    "Project-defined IFC checks for objects classified as KG 331.",
-    "Projektdefinierte IFC-Prüfungen für als KG 331 klassifizierte Objekte."
-  )
+  name {
+    default = "Instructional project profile for DIN 276 KG 331"
+    translations { ["de"] = "Lehrbeispiel eines Projektprofils für DIN 276 KG 331" }
+  }
+  description {
+    default = "Project-defined IFC checks for objects classified as KG 331."
+    translations { ["de"] = "Projektdefinierte IFC-Prüfungen für als KG 331 klassifizierte Objekte." }
+  }
   rules {
-    new RuleSets.RuleInstance {
+    new {
       id = "kg331-is-wall"
       definitionId = "axioval:example.selector-conformance"
-      name = text(
-        "Project profile maps KG 331 objects to walls",
-        "Projektprofil ordnet KG-331-Objekte Wänden zu"
-      )
-      message = text(
-        "The instructional project profile expects a KG 331 object to map to IfcWall.",
-        "Das beispielhafte Projektprofil erwartet für ein KG-331-Objekt die Zuordnung zu IfcWall."
-      )
-      severity = "error"
+      name {
+        default = "Project profile maps KG 331 objects to walls"
+        translations { ["de"] = "Projektprofil ordnet KG-331-Objekte Wänden zu" }
+      }
+      message {
+        default = "The instructional project profile expects a KG 331 object to map to IfcWall."
+        translations {
+          ["de"] = "Das beispielhafte Projektprofil erwartet für ein KG-331-Objekt die Zuordnung zu IfcWall."
+        }
+      }
       parameters {
         ["requirement"] = new SelectorValues.SelectorValue {
-          value = new Selectors.EntityTypeSelector {
-            objectType = "axioval:example.ifc.wall"
-            includeSubtypes = true
-          }
+          value = new Selectors.EntityTypeSelector { objectType = "axioval:example.ifc.wall" }
         }
       }
       applicability = kg331Objects
-      citations {
-        new Citations.Citation {
-          id = "kg331-object-kind-source"
-          sourceId = "urn:din:276:2018-12"
-          locators { new Citations.Locator { kind = "item"; value = "KG 331" } }
-          note = projectMappingNote
-        }
-      }
+      citations { kg331 }
       tags { "din-276"; "cost-group-331"; "object-type" }
     }
-    new RuleSets.RuleInstance {
+    new {
       id = "kg331-load-bearing"
       definitionId = "axioval:example.boolean-property-equals"
-      name = text(
-        "Project profile marks KG 331 walls as load bearing",
-        "Projektprofil kennzeichnet KG-331-Wände als tragend"
-      )
-      message = text(
-        "The instructional project profile expects LoadBearing = TRUE in Pset_WallCommon.",
-        "Das beispielhafte Projektprofil erwartet LoadBearing = TRUE in Pset_WallCommon."
-      )
-      severity = "error"
+      name {
+        default = "Project profile marks KG 331 walls as load bearing"
+        translations { ["de"] = "Projektprofil kennzeichnet KG-331-Wände als tragend" }
+      }
+      message {
+        default = "The instructional project profile expects LoadBearing = TRUE in Pset_WallCommon."
+        translations {
+          ["de"] = "Das beispielhafte Projektprofil erwartet LoadBearing = TRUE in Pset_WallCommon."
+        }
+      }
       parameters {
         ["property"] = new Values.PropertyReferenceValue {
           property = "axioval:example.ifc.load-bearing"
@@ -120,43 +109,29 @@ root = new RuleSets.RuleFolder {
         ["expected"] = new Values.BooleanValue { value = true }
       }
       applicability = kg331Objects
-      citations {
-        new Citations.Citation {
-          id = "kg331-load-bearing-source"
-          sourceId = "urn:din:276:2018-12"
-          locators { new Citations.Locator { kind = "item"; value = "KG 331" } }
-          note = projectMappingNote
-        }
-      }
+      citations { kg331 }
       tags { "din-276"; "cost-group-331"; "strict-container" }
     }
-    new RuleSets.RuleInstance {
+    new {
       id = "kg331-is-external"
       definitionId = "axioval:example.boolean-property-equals"
-      name = text(
-        "Project profile marks KG 331 walls as external",
-        "Projektprofil kennzeichnet KG-331-Wände als außenliegend"
-      )
-      message = text(
-        "The instructional project profile expects IsExternal = TRUE.",
-        "Das beispielhafte Projektprofil erwartet IsExternal = TRUE."
-      )
-      severity = "error"
+      name {
+        default = "Project profile marks KG 331 walls as external"
+        translations { ["de"] = "Projektprofil kennzeichnet KG-331-Wände als außenliegend" }
+      }
+      message {
+        default = "The instructional project profile expects IsExternal = TRUE."
+        translations { ["de"] = "Das beispielhafte Projektprofil erwartet IsExternal = TRUE." }
+      }
       parameters {
+        // No property set: it counts wherever the model states it.
         ["property"] = new Values.PropertyReferenceValue {
           property = "axioval:example.ifc.is-external"
         }
         ["expected"] = new Values.BooleanValue { value = true }
       }
       applicability = kg331Objects
-      citations {
-        new Citations.Citation {
-          id = "kg331-external-source"
-          sourceId = "urn:din:276:2018-12"
-          locators { new Citations.Locator { kind = "item"; value = "KG 331" } }
-          note = projectMappingNote
-        }
-      }
+      citations { kg331 }
       tags { "din-276"; "cost-group-331"; "container-agnostic" }
     }
   }

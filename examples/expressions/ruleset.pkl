@@ -1,49 +1,46 @@
-amends "../../schema/RuleSets.pkl"
+/// A value derived once, the slope of a ramp, and a rule that limits it.
+amends "@mcs/RuleSets.pkl"
 
-import "../../schema/Expressions.pkl"
-import "../../schema/RuleSets.pkl"
-import "../../schema/Selectors.pkl"
-import "../../schema/Types.pkl"
-import "../../schema/Values.pkl"
+import "@mcs/Expressions.pkl"
+import "@mcs/Selectors.pkl"
+import "@mcs/Values.pkl"
 
-package = new Types.PackageMetadata {
+package {
   id = "axioval:example.expressions"
-  name = new Types.LocalizedText {
+  name {
     default = "Expression example"
     translations { ["de"] = "Ausdrucksbeispiel" }
   }
-  version = "0.1.0"
-  description = new Types.LocalizedText {
+  version = "0.2.0"
+  description {
     default = "Non-production example: a ramp's slope derived once and checked by an expression rule."
     translations {
       ["de"] = "Nicht produktives Beispiel: Die Neigung einer Rampe wird einmal abgeleitet und von einer Ausdrucksregel geprüft."
     }
   }
   repository = "https://github.com/axioval/mcs"
+  license = "Apache-2.0"
 }
 
-definitionPackages {
-  "axioval:example.expression-definitions"
-}
+definitionPackages { "axioval:example.expression-definitions" }
+
+local rise = new Expressions.PropertyExpression { property = "axioval:example.expressions.rise" }
+local run = new Expressions.PropertyExpression { property = "axioval:example.expressions.run" }
 
 values {
   ["slope_percent"] {
-    name = new Types.LocalizedText {
+    name {
       default = "Slope in percent"
       translations { ["de"] = "Neigung in Prozent" }
     }
-    description = new Types.LocalizedText {
+    description {
       default = "The ramp's rise over its run, restated as a percentage."
       translations { ["de"] = "Steigungshöhe durch Lauflänge der Rampe, in Prozent ausgedrückt." }
     }
     expression = new Expressions.ConvertSlopeExpression {
       operand = new Expressions.DivideExpression {
-        left = new Expressions.PropertyExpression {
-          property = "axioval:example.expressions.rise"
-        }
-        right = new Expressions.PropertyExpression {
-          property = "axioval:example.expressions.run"
-        }
+        left = rise
+        right = run
         label = "rise over run"
       }
       from = "ratio"
@@ -52,40 +49,29 @@ values {
   }
 }
 
-root = new RuleSets.RuleFolder {
+root {
   id = "root"
-  name = new Types.LocalizedText {
+  name {
     default = "Ramps"
     translations { ["de"] = "Rampen" }
   }
   rules {
-    new RuleSets.RuleInstance {
+    new {
       id = "ramp-slope"
       definitionId = "axioval:example.expression-requirement"
-      name = new Types.LocalizedText {
+      name {
         default = "Ramps are no steeper than the limit"
         translations { ["de"] = "Rampen sind nicht steiler als die Grenze" }
       }
-      severity = "error"
       // Only ramps stating both their rise and their run are judged.
       applicability = new Selectors.AllOfSelector {
         operands {
-          new Selectors.EntityTypeSelector {
-            objectType = "axioval:example.expressions.ramp"
-          }
+          new Selectors.EntityTypeSelector { objectType = "axioval:example.expressions.ramp" }
           new Expressions.ExpressionSelector {
             expression = new Expressions.AndExpression {
               operands {
-                new Expressions.IsDefinedExpression {
-                  operand = new Expressions.PropertyExpression {
-                    property = "axioval:example.expressions.rise"
-                  }
-                }
-                new Expressions.IsDefinedExpression {
-                  operand = new Expressions.PropertyExpression {
-                    property = "axioval:example.expressions.run"
-                  }
-                }
+                new Expressions.IsDefinedExpression { operand = rise }
+                new Expressions.IsDefinedExpression { operand = run }
               }
               label = "rise and run stated"
             }
@@ -96,11 +82,8 @@ root = new RuleSets.RuleFolder {
         ["maximum_slope"] = new Values.NumberValue { value = 6.0 }
         ["requirement"] = new Expressions.ExpressionValue {
           value = new Expressions.CompareExpression {
+            left = new Expressions.DerivedExpression { name = "slope_percent"; label = "slope" }
             operator = "lessThanOrEquals"
-            left = new Expressions.DerivedExpression {
-              name = "slope_percent"
-              label = "slope"
-            }
             right = new Expressions.ParameterExpression {
               name = "maximum_slope"
               label = "steepest slope"

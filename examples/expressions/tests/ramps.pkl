@@ -1,0 +1,11 @@
+/// A ramp of 5 percent, one of 10 percent, and one that states no run.
+amends "@mcs/Tests.pkl"
+
+id = "ramps"
+name { default = "Ramps below and above the limit" }
+models { new { path = "models/ramps.ifc" } }
+expect {
+  ["ramp-slope"] {
+    failed { "0oiScPYERNTKVwmVxIBluh" }  // Steep ramp
+  }
+}

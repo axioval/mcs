@@ -15,6 +15,8 @@ This directory is the source for the public MkDocs Material site configured by
 - Keep SVGs script-free. `assets/javascripts/site.js` may inline only build-verified local diagrams so the site palette can style them.
 - Keep navigation and section headings text-only. Reserve icons for labeled functional controls supplied by the Material theme.
 - Do not use en or em dashes in repository Markdown; the strict MkDocs hook enforces this.
+- The pages in `reference/` are written from `contract/` where they hold a `<!-- reference: NAME -->` line; change the contract, not the page.
+- `axioval.mcs@<version>` is the published metadata of a Pkl package. It never changes after the release.
 - Use checked repository examples; do not invent unsupported fields or capabilities.
 - Treat property-set identity as an optional exact qualifier, never property ownership.
 - Link public authoritative sources for IFC and standards claims; mark instructional examples as non-normative.

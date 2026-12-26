@@ -1,8 +1,0 @@
-{
-  "kind": "upper",
-  "operand": {
-    "kind": "property",
-    "propertySet": "ex:pset-wall-common",
-    "property": "ex:reference"
-  }
-}

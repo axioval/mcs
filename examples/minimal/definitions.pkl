@@ -1,35 +1,29 @@
-amends "../../schema/Definitions.pkl"
+/// The words the rules of this example use, and one rule template.
+amends "@mcs/Definitions.pkl"
 
 import "@ifc/versions/Ifc4x3.pkl" as ifc4x3
+import "@mcs/adapters/Ifc.pkl" as ifc
 
-import "../../schema/adapters/Ifc.pkl" as ifcAdapter
-import "../../schema/Citations.pkl"
-import "../../schema/Definitions.pkl"
-import "../../schema/Types.pkl"
-
-package = new Types.PackageMetadata {
+package {
   id = "axioval:example.definitions"
-  name = new Types.LocalizedText {
+  name {
     default = "Example definitions"
     translations { ["de"] = "Beispieldefinitionen" }
   }
-  version = "0.1.0"
-  description = new Types.LocalizedText {
+  version = "0.2.0"
+  description {
     default = "Non-production terminology used by the schema examples."
     translations { ["de"] = "Nicht produktive Terminologie für die Schemabeispiele." }
   }
   repository = "https://github.com/axioval/mcs"
+  license = "Apache-2.0"
 }
 
 sources {
-  [ifc4x3.release.sourceUri] = new Citations.Source {
-    id = ifc4x3.release.sourceUri
+  [ifc4x3.release.sourceUri] {
     kind = "technicalSpecification"
     designation = ifc4x3.release.label
-    title = new Types.LocalizedText {
-      default = "Industry Foundation Classes 4.3"
-      translations { ["de"] = "Industry Foundation Classes 4.3" }
-    }
+    title { default = "Industry Foundation Classes 4.3" }
     publisher = "buildingSMART International"
     edition = ifc4x3.release.id
     url = ifc4x3.release.sourceUri
@@ -37,83 +31,60 @@ sources {
 }
 
 objectTypes {
-  ["axioval:example.ifc.wall"] = new Definitions.ObjectTypeDefinition {
-    id = "axioval:example.ifc.wall"
-    name = new Types.LocalizedText { default = "Wall" }
-    externalNames {
-      ifcAdapter.entityExternalName(ifc4x3.entity("IfcWall"))
+  ["axioval:example.ifc.wall"] {
+    name {
+      default = "Wall"
+      translations { ["de"] = "Wand" }
     }
+    externalNames { ifc.entityExternalName(ifc4x3.entity("IfcWall")) }
     citations {
-      new Citations.Citation {
+      new {
         id = "ifc-wall-definition"
         sourceId = ifc4x3.release.sourceUri
-        locators { new Citations.Locator { kind = "section"; value = "IfcWall" } }
+        locators { new { kind = "section"; value = "IfcWall" } }
       }
     }
   }
 }
 
 properties {
-  ["axioval:example.ifc.reference"] = new Definitions.PropertyDefinition {
-    id = "axioval:example.ifc.reference"
-    name = new Types.LocalizedText { default = "Reference" }
+  ["axioval:example.ifc.reference"] {
+    name {
+      default = "Reference"
+      translations { ["de"] = "Referenz" }
+    }
     valueKind = "string"
-    externalNames {
-      new Definitions.ExternalName {
-        typeSystem = "https://github.com/axioval/mcs/tree/main/examples"
-        name = "axioval:example.ifc.reference"
-      }
-    }
-    citations {
-      new Citations.Citation {
-        id = "wall-reference-property"
-        sourceId = ifc4x3.release.sourceUri
-        locators { new Citations.Locator { kind = "section"; value = "Pset_WallCommon.Reference" } }
-      }
-    }
+    externalNames { ifc.name(ifc4x3.release, "Reference") }
   }
 }
 
 propertySets {
-  ["axioval:example.ifc.pset-wall-common"] = new Definitions.PropertySetDefinition {
-    id = "axioval:example.ifc.pset-wall-common"
-    name = new Types.LocalizedText { default = "Pset_WallCommon" }
-    externalNames {
-      new Definitions.ExternalName {
-        typeSystem = "https://github.com/axioval/mcs/tree/main/examples"
-        name = "axioval:example.ifc.pset-wall-common"
-      }
-    }
-    citations {
-      new Citations.Citation {
-        id = "wall-common-property-set"
-        sourceId = ifc4x3.release.sourceUri
-        locators { new Citations.Locator { kind = "section"; value = "Pset_WallCommon" } }
-      }
-    }
+  ["axioval:example.ifc.pset-wall-common"] {
+    name { default = "Pset_WallCommon" }
+    externalNames { ifc.name(ifc4x3.release, "Pset_WallCommon") }
   }
 }
 
 definitions {
-  ["axioval:example.property-exists"] = new Definitions.RuleDefinition {
-    id = "axioval:example.property-exists"
-    name = new Types.LocalizedText {
+  ["axioval:example.property-exists"] {
+    name {
       default = "Required property"
+      translations { ["de"] = "Pflichtmerkmal" }
     }
-    description = new Types.LocalizedText {
-      default = "Checks that a typed property exists on selected entities."
+    description {
+      default = "Every selected object states a property."
+      translations { ["de"] = "Jedes ausgewählte Objekt gibt ein Merkmal an." }
     }
     capability = "axioval:capability.property-exists"
     parameters {
-      ["property"] = new Definitions.ParameterDefinition {
-        id = "property"
-        name = new Types.LocalizedText { default = "Property reference" }
+      ["property"] {
+        name {
+          default = "Property"
+          translations { ["de"] = "Merkmal" }
+        }
         kind = "propertyReference"
       }
     }
-    tags {
-      "example"
-      "property"
-    }
+    tags { "example"; "property" }
   }
 }

@@ -1,637 +1,683 @@
-module axioval.schema.RuleSets
+/// A rule set: amend this module to write one.
+///
+/// Written by `scripts/pkl_schema.py` from `contract/mcs.schema.json`.
+module axioval.mcs.RuleSets
 
-import "Types.pkl"
-import "Values.pkl"
-import "Selectors.pkl"
 import "Citations.pkl"
 import "Expressions.pkl"
+import "Selectors.pkl"
+import "Types.pkl"
+import "Values.pkl"
 
+/// A definition package a rule set uses. A package the archive carries is named
+/// by its id; one it relies on without carrying is pinned, so the rule set
+/// checks the same thing wherever it runs.
+typealias UsedDefinitions = Types.QualifiedIdentifier|PinnedDefinitions
+
+/// Exactly one version of a definition package, with exactly one content.
+///
+/// Since format version 0.2.0.
+class PinnedDefinitions {
+  /// `sha256:` and the SHA-256, in lowercase hexadecimal, of the package's normal
+  /// form as RFC 8785 JSON.
+  digest: Types.PackageDigest
+
+  /// Its id.
+  id: Types.QualifiedIdentifier
+
+  /// The package's version.
+  version: Types.SemanticVersion
+}
+
+/// One named population participating in a rule.
+class TargetGroup {
+  /// Its id.
+  id: Types.Identifier
+
+  /// Its name.
+  name: Types.LocalizedText
+
+  /// The objects in it.
+  selector: Selectors.Selector
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
+}
+
+/// Rich applicability: several independently selected, named populations.
+class Applicability {
+  /// The groups, by id.
+  groups: Mapping<Types.Identifier, TargetGroup>(!isEmpty, toMap().every((key, value) -> key == value.id)) = new {
+    default { key ->
+      id = key
+    }
+  }
+}
+
+/// Which objects a rule applies to: one selector, or named groups. A selector
+/// always states its `kind` and groups never do, which tells them apart.
+typealias RuleApplicability = Selectors.Selector|Applicability
+
+/// A human-readable expected state bound to named target groups.
+class Requirement {
+  /// Its id.
+  id: Types.Identifier
+
+  /// What is required.
+  statement: Types.LocalizedText
+
+  /// The target groups it is about.
+  targetGroups: Listing<Types.Identifier>(!isEmpty, isDistinct)
+
+  /// Where it comes from. Citations never change a result.
+  citations: Listing<Citations.Citation>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
+}
+
+/// The media type of an explanatory image.
 typealias ImageMediaType = "image/png" | "image/jpeg" | "image/webp" | "image/svg+xml"
 
-/// One named population participating in a rule. Requirements and capability
-/// adapters target groups by `id`; folders never change this scope.
-class TargetGroup {
-  id: Types.Identifier
-  name: Types.LocalizedText
-  description: Types.LocalizedText?
-  selector: Selectors.Selector
-}
-
-/// Rich applicability for rules involving one or more independently selected
-/// populations, such as hosts, services, and openings.
-class Applicability {
-  groups: Mapping<String, TargetGroup>(
-    length > 0 && toMap().every((key, value) -> key == value.id)
-  )
-}
-
-/// A human-readable expected state tied to named applicability groups. Runtime
-/// behavior remains owned by the rule definition's declared capability.
-class Requirement {
-  id: Types.Identifier
-  statement: Types.LocalizedText
-  description: Types.LocalizedText?
-  targetGroups: Listing<Types.Identifier>(length > 0)
-  citations: Listing<Citations.Citation> = new {}
-}
-
-/// A package-contained explanatory image. `path` is validated after evaluation
-/// as a traversal-safe relative path whose extension matches `mediaType`.
+/// An image in the package that explains a rule. A check never reads it.
 class ExplanatoryImage {
-  id: Types.Identifier
-  path: String(length > 0)
-  mediaType: ImageMediaType
+  /// What the image shows, for readers who do not see it.
   alternativeText: Types.LocalizedText
+
+  /// Its id.
+  id: Types.Identifier
+
+  /// Its media type, which its file name and content must match.
+  mediaType: ImageMediaType
+
+  /// Its file in the package.
+  path: Types.PackagePath
+
+  /// The caption.
   caption: Types.LocalizedText?
 }
 
-/// Legacy single selectors remain valid so existing `0.1.0` packages continue
-/// to evaluate. New multi-population rules should use `Applicability`.
-typealias RuleApplicability = Selectors.Selector | Applicability
-
 /// One band of a rule's `severityBands`: a finding whose relative deviation
-/// `|value - bound| / |bound|` from the bound it misses lies below `below`, and
-/// at or above the previous band's `below` (zero for the first band), takes
-/// `severity`. A deviation at or beyond the last band keeps the rule's own
-/// severity.
+/// from its bound lies below `below` (and at or above the previous band's
+/// `below`, or zero for the first) takes `severity`.
+///
+/// Bands are ascending; a deviation at or beyond the last band keeps the rule's
+/// severity. The deviation is `|value - bound| / |bound|` for the bound the
+/// value misses. A check measures it as an interval; one that straddles bands
+/// takes the most severe band it may reach.
 class SeverityBand {
-  /// The band's exclusive upper threshold: finite and above zero.
-  below: Float(isFinite, this > 0)
+  /// The deviation the band ends below.
+  below: Number(this > 0)
+
+  /// The severity within the band.
   severity: Types.Severity
 }
-
-/// Whether every band's threshold lies above the previous band's.
-const function ascendingBands(bands: Listing<SeverityBand>): Boolean =
-  let (thresholds = bands.toList().map((band) -> band.below))
-    thresholds.isEmpty
-    || thresholds.dropLast(1).zip(thresholds.drop(1)).every((pair) -> pair.first < pair.second)
 
 /// One entry of a rule's `severityOverrides`: a finding whose subject or any
-/// related object `selector` selects takes `severity`. Entries are tried in
-/// order and the first that holds decides.
+/// related object `selector` selects takes `severity`.
+///
+/// Entries are tried in order and the first that holds decides, over the
+/// severity the rule (and its bands) gave. An entry that cannot be decided for
+/// an involved object leaves the finding's severity undecided whenever it could
+/// change it: the finding is then reported not evaluated, never given a
+/// default.
 class SeverityOverride {
-  /// Names concepts like any other selector.
+  /// The objects.
   selector: Selectors.Selector
+
+  /// The severity.
   severity: Types.Severity
 }
 
-/// One level of a rule's `categories`: the value of `property` on a finding's
-/// subject, or on every object `path` reaches from it, heads the finding's
-/// message in brackets, outermost level first.
+/// One level of a rule's `categories`: the value of `property` (in
+/// `propertySet`, a declared concept or a reserved set) on the finding's
+/// subject, or on every object `path` reaches from it (steps as a `related`
+/// selector's path).
+///
+/// Each level heads the message in brackets, `[F90] [Office] ...`; several
+/// reached values join in one heading, and no value is `[-]`, so every level
+/// keeps its place. A value that cannot be read leaves the finding not
+/// evaluated rather than filed under the wrong heading.
 class CategoryLevel {
-  /// A property-set concept, or a reserved set such as `axioval:attributes`.
-  /// Normalized JSON omits it when unset.
-  propertySet: Types.QualifiedIdentifier?
-  /// A property concept, in the reserved set `axioval:classification` the ID
-  /// of a classification of the same ruleset, or in the reserved set
-  /// `axioval:measured` a measured name such as `extent_z` or
-  /// `boundary_area;kind=IfcWall`.
-  property: String(Types.isPropertyName(propertySet, this))
-  /// Steps as a related selector's `path`, in which derived relationships
-  /// (`axioval:derived.…`) are also allowed; empty reads the subject itself.
-  /// Normalized JSON omits it when empty.
-  path: Listing<String(!isEmpty)> = new {}
-}
+  /// The property read, or a name in a derived set.
+  property: Types.NonBlankText
 
-/// Render a category level without an unset property set or an empty path.
-const function normalizedCategoryLevel(level: CategoryLevel): Map<String, Any> =
-  level.toMap().filter((key, value) ->
-    value != null && !(key == "path" && value.isEmpty)
-  )
+  /// The steps from the subject to the objects read; empty reads the subject
+  /// itself.
+  path: Listing<Selectors.RelationshipStep> = new {}
+
+  /// The property set it is read in: a declared one or a reserved set.
+  propertySet: Types.QualifiedIdentifier?
+}
 
 /// When a gated rule runs, and on what.
 ///
-/// - `allIfPassed` runs it on its whole selection if the other rule passed.
-/// - `allIfFailed` runs it on its whole selection if the other rule failed.
-/// - `passedObjects` narrows its selection to the objects the other rule passed.
-/// - `failedObjects` narrows its selection to the objects the other rule failed.
+/// The whole-rule conditions read the other rule's status: `passed` with no
+/// finding and nothing left not evaluated, `failed` with any finding. A gate
+/// that is not open skips the rule; a status that cannot be decided (no
+/// finding, but something not evaluated) leaves the gated rule not evaluated.
+/// The object conditions narrow the rule's applicability to the objects the
+/// other rule passed or failed, as a `ruleOutcome` selector does.
 ///
-/// A whole-rule gate that does not hold skips the rule; the object conditions
-/// narrow its applicability as a `ruleOutcome` selector does.
+/// - `allIfPassed`: Every selected object, if the other rule passed.
+/// - `allIfFailed`: Every selected object, if the other rule failed.
+/// - `passedObjects`: Only the objects the other rule passed.
+/// - `failedObjects`: Only the objects the other rule failed.
 typealias GateCondition = "allIfPassed" | "allIfFailed" | "passedObjects" | "failedObjects"
 
-/// A gate on another rule of the same ruleset: the gated rule runs, or
+/// A rule's gate on another rule of the same ruleset: the rule runs, or
 /// selects, only as that rule's outcome allows.
+///
+/// A gate on a folder applies to every rule in it and its subfolders, together
+/// with each rule's own gate.
 class RuleGate {
-  /// The ID of the rule whose outcome gates: a rule instance of the same
-  /// ruleset, also a disabled one, never the gated rule itself.
-  rule: Types.Identifier
+  /// When the gate opens, and for which objects.
   condition: GateCondition
+
+  /// The id of the rule whose outcome gates.
+  rule: Types.Identifier
 }
 
+/// A rule: a definition with values, and the objects it applies to.
 class RuleInstance {
-  id: Types.Identifier
+  /// The id of its definition.
   definitionId: Types.QualifiedIdentifier
-  name: Types.LocalizedText
-  description: Types.LocalizedText?
-  enabled: Boolean = true
-  severity: Types.Severity = "error"
-  message: Types.LocalizedText?
-  parameters: Mapping<String, Values.ParameterValue> = new {}
-  applicability: RuleApplicability = new Selectors.AllSelector {}
-  requirements: Listing<Requirement> = new {}
-  citations: Listing<Citations.Citation> = new {}
-  parameterCitations: Listing<Citations.ParameterCitation> = new {}
-  explanatoryImages: Listing<ExplanatoryImage> = new {}
-  tags: Listing<String> = new {}
-  /// Severities graded by how far a measured value misses its bound, for
-  /// capabilities that report the deviation. Thresholds ascend strictly.
-  /// Normalized JSON omits it when empty.
-  severityBands: Listing<SeverityBand>(ascendingBands(this)) = new {}
-  /// Severities chosen by the objects a finding involves. Normalized JSON
-  /// omits it when empty.
-  severityOverrides: Listing<SeverityOverride> = new {}
-  /// Nested categories headed before each finding's message, outermost first.
-  /// Normalized JSON omits it when empty.
-  categories: Listing<CategoryLevel> = new {}
-  /// Runs the rule only as another rule's outcome allows. Normalized JSON
-  /// omits it when unset.
-  gate: RuleGate?
-  /// Runs the rule only for the rules that gate on it or select by its
-  /// outcome with a `ruleOutcome` selector, and reports nothing of its own. At
-  /// least one enabled rule of the ruleset must do so for an enabled auxiliary
-  /// rule. Normalized JSON omits it when `false`.
-  auxiliary: Boolean = false
-}
 
-/// Render a rule instance without unset fields, empty refinements, or a false
-/// `auxiliary`, so packages that declare none keep byte-identical normalized
-/// JSON.
-const function normalizedRuleInstance(rule: RuleInstance): Map<String, Any> =
-  rule.toMap().filter((key, value) ->
-    value != null
-    && !(Set("severityBands", "severityOverrides", "categories").contains(key) && value.isEmpty)
-    && !(key == "auxiliary" && value == false)
-  )
-
-class RuleFolder {
+  /// Its id.
   id: Types.Identifier
+
+  /// Its name.
   name: Types.LocalizedText
+
+  /// The objects the rule is about: one selector, or named groups.
+  applicability: RuleApplicability = new Selectors.AllSelector {}
+
+  /// Runs the rule only for the rules that read its outcome through a gate or a
+  /// `ruleOutcome` selector: it decides which objects they check, and its own
+  /// findings, tables, not-evaluated outcomes and summary are not reported. What
+  /// it leaves undecided stays undecided in the rules that read it.
+  auxiliary: Boolean = false
+
+  /// Nested categories headed before each finding's message, outermost first; see
+  /// `CategoryLevel`. Empty adds none.
+  categories: Listing<CategoryLevel> = new {}
+
+  /// Where it comes from. Citations never change a result.
+  citations: Listing<Citations.Citation>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// What it is, in more words.
   description: Types.LocalizedText?
-  rules: Listing<RuleInstance> = new {}
-  folders: Listing<RuleFolder> = new {}
-  /// A gate every rule in the folder and its subfolders takes, together with
-  /// each rule's own. It names a rule outside the folder. Normalized JSON
-  /// omits it when unset.
+
+  /// Whether it runs.
+  enabled: Boolean = true
+
+  /// Images that explain it.
+  explanatoryImages: Listing<ExplanatoryImage>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// Runs the rule only as another rule's outcome allows.
   gate: RuleGate?
-  /// Namespaced text an importer keeps for a round trip, such as the source
-  /// specification of a folder translated from another format, keyed
-  /// `scheme:name` (`ids:specification`). Checking never reads it. Normalized
-  /// JSON omits it when empty.
-  annotations: Mapping<String(matches(Regex(#"[a-z][a-z0-9+.-]*:.+"#))), String> = new {}
+
+  /// What a finding says instead of the check's own message.
+  message: Types.LocalizedText?
+
+  /// Where its values come from.
+  parameterCitations: Listing<Citations.ParameterCitation> = new {}
+
+  /// Its values, by parameter id.
+  parameters: Mapping<Types.Identifier, Values.ParameterValue> = new {}
+
+  /// What it requires, in words.
+  requirements: Listing<Requirement>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// How severe its findings are.
+  severity: Types.Severity = "error"
+
+  /// Severities graded by how far a measured value misses its bound, for checks
+  /// that report the deviation; see `SeverityBand`. Empty keeps the rule's
+  /// severity.
+  severityBands: Listing<SeverityBand> = new {}
+
+  /// Severities chosen by the objects a finding involves; see `SeverityOverride`.
+  /// Empty keeps the severity.
+  severityOverrides: Listing<SeverityOverride> = new {}
+
+  /// Words to find it by.
+  tags: Listing<String> = new {}
 }
 
-/// Render a folder without empty annotations, so packages that declare none
-/// keep byte-identical normalized JSON.
-const function normalizedRuleFolder(folder: RuleFolder): Map<String, Any> =
-  folder.toMap().filter((key, value) -> !(key == "annotations" && value.isEmpty))
+/// A folder of rules. Folders only order rules; they never change what a rule
+/// checks.
+class RuleFolder {
+  /// Its id.
+  id: Types.Identifier
+
+  /// Its name.
+  name: Types.LocalizedText
+
+  /// Provenance an importer or authoring tool keeps with the folder, by
+  /// namespaced key (`scheme:name`, such as `ids:specification`), as text. No
+  /// check reads it: an annotation changes no selection, evidence or outcome.
+  annotations: Mapping<Types.QualifiedIdentifier, String> = new {}
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
+
+  /// The folders in it.
+  folders: Listing<RuleFolder> = new {}
+
+  /// A gate every rule in the folder and its subfolders takes.
+  gate: RuleGate?
+
+  /// The rules in it.
+  rules: Listing<RuleInstance> = new {}
+}
 
 /// How a classification's rows assign classes.
 ///
-/// - `firstMatch` assigns the class of the first matching row, once every row
-///   before it surely does not match: a string.
-/// - `allMatch` assigns every matching row's class, distinct, in row order,
-///   once every row is decided: a list of strings.
+/// - `firstMatch`: The first matching row's class.
+/// - `allMatch`: Every matching row's class.
 typealias ClassificationMode = "firstMatch" | "allMatch"
 
-/// One row of a classification: objects `selector` selects take `class`.
+/// One row of a `ClassificationDefinition`: objects `selector` selects take
+/// `class`.
 class ClassificationRow {
-  /// Names concepts like any other selector, and never a rule's outcome:
-  /// classes are derived before any rule runs.
+  /// The class the selected objects take.
+  `class`: Types.NonBlankText
+
+  /// The objects.
   selector: Selectors.Selector
-  `class`: String(!isBlank)
 }
 
-/// One declared class of a hierarchical classification.
+/// One declared class of a hierarchical `ClassificationDefinition`.
 ///
 /// A class without a `parent` is a root, at level 1; every other class is one
-/// level below its parent. The binder checks that every parent is declared
-/// and that parents form no cycle.
+/// level below its parent. Ids and codes are unique within the classification,
+/// every parent is declared, and parents form no cycle.
 class ClassDefinition {
-  id: String(!isBlank)
+  /// Its id.
+  id: Types.NonBlankText
+
+  /// Its name.
+  name: Types.LocalizedText
+
   /// The class's code in its classification system, such as `331`.
-  /// Normalized JSON omits it when unset.
-  code: String(!isBlank)?
-  name: Types.LocalizedText
-  /// The ID of the class this one refines. Normalized JSON omits it for a
-  /// root.
-  parent: String(!isBlank)?
+  code: Types.NonBlankText?
+
+  /// The id of the class this one refines. Omitted for a root.
+  parent: Types.NonBlankText?
 }
 
-/// Render a class without an unset code or parent.
-const function normalizedClass(definition: ClassDefinition): Map<String, Any> =
-  definition.toMap().filter((_, value) -> value != null)
-
-/// A named classification of objects the ruleset derives from ordered rows.
+/// A named classification of objects the ruleset derives: ordered rows, each a
+/// selector and the class name it assigns.
 ///
-/// Every selector, property reference, and category level of the ruleset
-/// names it as the property `id` in the reserved set `axioval:classification`.
-/// An object no row matches has no value, an exact absence. Classifications
-/// may name one another, never in a cycle.
-///
-/// With `classes` declared the classification is hierarchical: every row
-/// assigns a declared class ID, a leaf or an inner class, and
-/// `<id>;level=<n>` reads the class at level `n` of the tree on the way from
-/// the assigned class to its root. Without `classes` it is flat, its classes
-/// the names its rows assign.
+/// Every selector and property reference reads it as the property `id` in the
+/// reserved set `axioval:classification`: a first-match classification's value
+/// is the class of the first row that matches, once every row before it surely
+/// does not; an all-match classification's is the list of every matching row's
+/// class, distinct, in row order, once every row is decided. An object no row
+/// matches has no value (an exact absence). An object whose deciding rows
+/// cannot be decided cannot be read, never unclassified.
 class ClassificationDefinition {
-  id: String(!isBlank)
+  /// Its id.
+  id: Types.NonBlankText
+
+  /// Its name.
   name: Types.LocalizedText
-  description: Types.LocalizedText?
-  /// Normalized JSON omits the default `firstMatch`.
-  mode: ClassificationMode = "firstMatch"
+
+  /// The rows, in order.
   rows: Listing<ClassificationRow>(!isEmpty)
-  /// The classes of a hierarchical classification, their IDs and codes
-  /// distinct. Normalized JSON omits it when empty.
-  classes: Listing<ClassDefinition>(
-    isDistinctBy((it) -> it.id),
-    toList().map((it) -> it.code).filterNonNull().isDistinct
-  ) = new {}
+
+  /// The classes of a hierarchical classification, a tree by their `parent`s; see
+  /// `ClassDefinition`. With classes declared, every row's `class` is a declared
+  /// class id, a leaf or an inner class. Empty keeps the classification flat: its
+  /// classes are the names its rows assign.
+  classes: Listing<ClassDefinition>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
+
+  /// First match (the default) or all match.
+  mode: ClassificationMode = "firstMatch"
 }
 
-/// Render a classification without an unset description, the default mode,
-/// or empty classes, so flat classifications keep byte-identical normalized
-/// JSON.
-const function normalizedClassification(
-  classification: ClassificationDefinition
-): Map<String, Any> =
-  classification.toMap().filter((key, value) ->
-    value != null
-    && !(key == "mode" && value == "firstMatch")
-    && !(key == "classes" && value.isEmpty)
-  )
-
-/// What a grouping groups its members by, tagged by `kind`.
+/// What a `GroupingDefinition` groups its members by.
 abstract class GroupingKey {
   kind: String
 }
 
-/// Equal values of one property, compared as a property selector compares
-/// it: text as stated, an integer, a boolean or a number. Members of one
-/// source with one value form one group. A derived class is named in the reserved set
-/// `axioval:classification`; a derived group's own facts in `axioval:group`
-/// are refused.
+/// Equal values of one property, read as a property selector reads it: text as
+/// stated, an integer, a boolean or a number. Members of one source with one
+/// value form one group. A derived class is read in the set
+/// `axioval:classification`.
 class PropertyGroupingKey extends GroupingKey {
   kind: "property" = "property"
-  /// Normalized JSON omits it when unset.
-  propertySet: Types.QualifiedIdentifier(this != Types.groupSet)?
-  property: String(Types.isPropertyName(propertySet, this))
+
+  /// The id of the property, or a name in a reserved set.
+  property: Types.NonBlankText
+
+  /// The property set it must lie in, or a reserved set; without it, it counts
+  /// wherever it lies.
+  propertySet: Types.QualifiedIdentifier?
 }
 
 /// Equal codes in one classification system, as the source states them: the
-/// code a member's assignment in `system`, such as `Uniclass`, carries.
+/// code the member's assignment in `system` carries.
 class ClassificationGroupingKey extends GroupingKey {
   kind: "classification" = "classification"
-  system: String(!isBlank)
+
+  /// The classification system, as the model states it.
+  system: Types.NonBlankText
 }
 
-/// Compartments: the connected regions of members not separated by an
-/// element `boundary` selects, such as fire compartments enclosed by walls
-/// and slabs of a sufficient fire rating.
+/// Compartments: the connected regions of members not separated by a `boundary`
+/// element, such as fire compartments enclosed by walls and slabs rated EI 60
+/// or better.
 ///
-/// Two members join across a `separators` element `boundary` does not select
-/// when they lie on its opposite faces (the derived relationship
-/// `axioval:derived.adjacent-across` with `tolerance` and `overlap`), and
-/// where they touch within `tolerance` without lying on opposite faces of a
-/// boundary element. Each connected region is one group, keyed by its least
-/// member's identity. A join that may or may not hold leaves the
-/// compartments it could merge undecided.
+/// Two members join across a `separators` element that `boundary` does not
+/// select when they lie on opposite faces of it (the geometric adjacency
+/// `axioval:derived.adjacent-across` with `tolerance` and `overlap`), and where
+/// they touch, within `tolerance`, without lying on opposite faces of a
+/// boundary element. Each connected region is a group, keyed by its least
+/// member's identity. A join that may or may not hold (an element whose
+/// selection is undecided, a contact within the measurement's uncertainty)
+/// leaves the compartments it could merge undecided; an element joining spaces
+/// that cannot be read leaves every compartment undecided.
 class CompartmentGroupingKey extends GroupingKey {
   kind: "compartment" = "compartment"
-  /// The elements members may lie on opposite faces of, such as walls and
-  /// slabs.
-  separators: Selectors.Selector
-  /// The separating elements that bound a compartment.
+
+  /// The separators that keep compartments apart.
   boundary: Selectors.Selector
-  /// Largest gap between a face or another member and a member, in metres;
-  /// the checking application assumes 0.05 when unset. Normalized JSON omits
-  /// it when unset.
-  tolerance: Number(isFinite && this >= 0)?
-  /// Least overlap along a face, in metres; the checking application assumes
-  /// 0.3 when unset. Normalized JSON omits it when unset.
-  overlap: Number(isFinite && this > 0)?
+
+  /// The elements between members, such as walls and slabs.
+  separators: Selectors.Selector
+
+  /// Least overlap along a face, in metres; 0.3 when omitted.
+  overlap: Number(this > 0)?
+
+  /// Largest gap between a face or another member and a member, in metres; 0.05
+  /// when omitted.
+  tolerance: Number(this >= 0)?
 }
 
-/// Render a grouping key without an unset property set, tolerance, or
-/// overlap.
-const function normalizedGroupingKey(key: GroupingKey): Map<String, Any> =
-  key.toMap().filter((_, value) -> value != null)
-
-/// A named set of groups the ruleset derives from its `members`, such as the
-/// flats a flat number on every room implies.
+/// A named set of groups the ruleset derives from its members, such as the
+/// flats implied by a flat number on every room.
 ///
-/// Each group is a derived object of kind `axioval:group` with the members
-/// that share its key: a `derivedGroup` selector selects them, the
+/// Each group is a derived object with the members that share its key, never an
+/// object of the model; a `derivedGroup` selector selects them, the
 /// relationship `axioval:derived.group;by=<id>` runs from each member to its
-/// group, and the reserved set `axioval:group` states each group's `key` and
-/// `members` count. A member without a key is ungrouped; one whose key cannot
-/// be determined leaves the groups of its source undecided, never ungrouped.
-/// The selectors consult neither a rule's outcome nor a derived group, since
-/// groups are derived from the model before any rule runs; the binder checks
-/// them.
+/// group (`backward` from a group to its members), and the reserved set
+/// `axioval:group` states each group's `key` and `members` count. A member
+/// without a key is ungrouped; one whose key or membership cannot be read
+/// leaves its groups undecided, never ungrouped.
 class GroupingDefinition {
-  id: Types.GroupingId
-  name: Types.LocalizedText
-  /// Normalized JSON omits it when unset.
-  description: Types.LocalizedText?
-  /// The objects grouped, such as the spaces.
-  members: Selectors.Selector
   /// What members are grouped by.
   by: GroupingKey
+
+  /// Its id.
+  id: Types.DerivedId
+
+  /// The objects grouped, such as the spaces.
+  members: Selectors.Selector
+
+  /// Its name.
+  name: Types.LocalizedText
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
 }
 
-/// Render a grouping without an unset description.
-const function normalizedGrouping(grouping: GroupingDefinition): Map<String, Any> =
-  grouping.toMap().filter((_, value) -> value != null)
-
-/// One end of a `PropertyRelationKey`: a property concept in an optional
-/// property set, or a name in a derived set such as `axioval:classification`.
+/// One property a `property` reads.
 class RelationProperty {
-  /// Normalized JSON omits it when unset.
+  /// The property.
+  property: Types.NonBlankText
+
+  /// Its property set.
   propertySet: Types.QualifiedIdentifier?
-  property: String(Types.isPropertyName(propertySet, this))
 }
 
-/// Which pairs a relation relates, tagged by `kind`.
+/// Which pairs a `RelationDefinition` relates.
 abstract class RelationKey {
   kind: String
 }
 
-/// Equal values: a from-object relates to every to-object whose `to`
-/// property states the value of its `from` property, compared as a grouping
-/// key is (text as stated, an integer, a boolean or a number). An object
-/// without a value relates to none.
+/// Equal values: a from-object relates to every to-object whose `to` property
+/// states the value of its `from` property, read as a grouping key is (text as
+/// stated, an integer, a boolean or a number). An object without a value
+/// relates to none.
 class PropertyRelationKey extends RelationKey {
   kind: "property" = "property"
+
+  /// The property of a from-object.
   from: RelationProperty
+
+  /// The property of a to-object.
   to: RelationProperty
 }
 
-/// Listed pairs: each row of `pairs`, a table or a table file with the
+/// Listed pairs: each row of `pairs`, a `table` or `tableFile` value with the
 /// required text columns `from` and `to`, names one from-object and one
 /// to-object. Without `scheme` an object is named by its identity as reports
 /// write it (`<system>:<document>/<local id>`); with `scheme` by the external
-/// ID it carries in that scheme, such as `ifc-globalid`. A blank cell is
-/// refused when the package is bound.
+/// id it carries in that scheme, such as an IFC `GlobalId`.
 class PairsRelationKey extends RelationKey {
   kind: "pairs" = "pairs"
-  pairs: Values.TableValue | Values.TableFileValue
-  /// Normalized JSON omits it when unset.
-  scheme: String(!isBlank)?
+
+  /// The rows, a `table` or `tableFile` value.
+  pairs: Values.ParameterValue
+
+  /// The scheme of the external ids that name the objects, such as that of an IFC
+  /// `GlobalId`.
+  scheme: Types.NonBlankText?
 }
 
-/// Supplied pairs: the host supplies them at check time, beside the model,
-/// as a CSV file or one sheet of an `.xlsx` workbook whose rows name objects
-/// as listed pairs do (`scheme` alike), so one rule package serves every
-/// project. The package states no pairs and no digest. `columns` declares
-/// the text columns `from` and `to` and their headers as a table file does;
-/// when unset the headers are `from` and `to`. A relation whose pairs were
-/// not supplied relates nothing surely: every rule walking it is not
+/// Supplied pairs: the host supplies them at check time, beside the model, as a
+/// CSV file or one sheet of an xlsx workbook whose rows name objects as listed
+/// pairs do (`scheme` alike), so one rule package serves every project.
+/// `columns` declares the `from` and `to` text columns and their headers as a
+/// `tableFile` does; omitted, the headers are `from` and `to`. A relation whose
+/// pairs were not supplied relates nothing surely: every rule walking it is not
 /// evaluated.
 class SuppliedRelationKey extends RelationKey {
   kind: "supplied" = "supplied"
-  /// Exactly the text columns `from` and `to`, each once, with distinct
-  /// headers. Normalized JSON omits it when unset.
-  columns: Listing<Values.TableFileColumn>(
-    length == 2,
-    isDistinctBy((it) -> it.id),
-    isDistinctBy((it) -> it.header ?? it.id),
-    every((it) -> (it.id == "from" || it.id == "to") && it.kind == "string")
-  )?
-  /// Normalized JSON omits it when unset.
-  scheme: String(!isBlank)?
+
+  /// The `from` and `to` columns of the supplied file, where its headers differ.
+  columns: Listing<Values.TableFileColumn>(isDistinctBy((it) -> it.id))?
+
+  /// The scheme of the external ids that name the objects, such as that of an IFC
+  /// `GlobalId`.
+  scheme: Types.NonBlankText?
 }
 
-/// A relation the ruleset declares between objects the model does not
-/// relate, such as the pumps serving each room.
+/// A relation users declare between objects the model does not relate, such as
+/// the pumps serving each room.
 ///
 /// The relationship `axioval:derived.relation;id=<id>` runs from each object
-/// `from` selects to the objects `to` selects that `by` pairs it with, and
-/// `backward` from a to-object to its from-objects; every relationship path
-/// may walk it. The selectors may consult classifications and groups, but
-/// neither a rule's outcome nor a declared relation, since relations are
-/// derived before any rule runs; the binder checks them. Nothing undecided
-/// is guessed: a pair naming an object the model does not hold leaves the
-/// pairs it could change undecided.
+/// `from` selects to the objects `to` selects that `by` pairs it with
+/// (`backward` from a to-object to its from-objects), usable in every
+/// relationship path. Nothing is guessed: an object whose selection or key
+/// cannot be read, and a listed pair naming an object the model does not hold,
+/// leave the pairs they could change undecided.
 class RelationDefinition {
-  id: Types.RelationId
-  name: Types.LocalizedText
-  /// Normalized JSON omits it when unset.
-  description: Types.LocalizedText?
-  /// The objects the relation runs from, such as the pumps.
-  from: Selectors.Selector
-  /// The objects the relation runs to, such as the rooms.
-  to: Selectors.Selector
   /// Which pairs are related.
   by: RelationKey
+
+  /// The objects the relation runs from, such as the pumps.
+  from: Selectors.Selector
+
+  /// Its id.
+  id: Types.DerivedId
+
+  /// Its name.
+  name: Types.LocalizedText
+
+  /// The objects the relation runs to, such as the rooms.
+  to: Selectors.Selector
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
 }
 
 /// A value the ruleset names once and derives for every object from an
-/// expression, such as a slope in percent.
+/// expression, such as `slope_percent`.
 ///
-/// An expression obtains it through a `derived` node naming it, or as a
-/// property of the reserved set `axioval:value`, so an expression selector
-/// may select by it.
-/// A value may use other values, never in a cycle, and never a rule's
-/// parameters or outcome, since values are derived before any rule runs. The
-/// checking application evaluates it at most once per object and cites the
-/// evidence it was computed from.
+/// It is read like a property of the set `axioval:value` by selectors,
+/// expressions, takeoff columns, groupings and classifications, and as a
+/// `derived` node by expressions. A value may read other values, but never
+/// itself, however indirectly. It is evaluated at most once per object in a
+/// run, and cites the evidence it was computed from.
 class ValueDefinition {
-  name: Types.LocalizedText
-  /// Normalized JSON omits it when unset.
-  description: Types.LocalizedText?
+  /// How it is computed.
   expression: Expressions.Expression
+
+  /// Its name.
+  name: Types.LocalizedText
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
 }
 
 /// The columns tracing each entry of a results catalogue to the external
 /// calculation that computed it: a sound insulation index per wall, a
-/// building's primary energy demand, a member's utilisation ratio. The
-/// checking application never computes these; it takes them as values the
-/// calculation states.
+/// building's primary energy demand, a member's utilisation ratio. An engine
+/// never computes these; it reads them as values the calculation states, keyed
+/// by a stable object key (such as the object's `GlobalId` attribute) or by a
+/// project key.
 ///
-/// Each names a declared column other than the key, and no column is named
-/// twice: `method`, `report` and `revision` `string` columns, `date` a `date`
-/// or `dateTime` column. An entry counts only where it states all four and
-/// its `revision` names the revision of the checked model (the
-/// `sha256:<hex>` digest of the model file, or a revision the host states
-/// for it). An entry computed on another revision is stale, and one stating
-/// no provenance untraceable: either leaves the object not evaluated, never
-/// given a value of another model.
+/// Each names a declared column other than the key: `method`, `report` and
+/// `revision` `string` columns, `date` a `date` or `dateTime` column. An entry
+/// is read only where it states all four and its `revision` names the revision
+/// of the checked model the reading object belongs to (the `sha256:<hex>`
+/// digest of the model file, or a revision the host states for it). An entry
+/// computed on another revision is stale, and one stating no provenance
+/// untraceable: reading either is not evaluated, never a value of another
+/// model.
 class CalculationResults {
-  /// The `string` column naming the calculation method, such as a standard
-  /// and its edition.
-  method: Types.Identifier
-  /// The `string` column naming the report the calculation tool issued.
-  report: Types.Identifier
   /// The `date` or `dateTime` column stating when it was computed.
   date: Types.Identifier
+
+  /// The `string` column naming the calculation method, such as a standard and
+  /// its edition.
+  method: Types.Identifier
+
+  /// The `string` column naming the report the calculation tool issued.
+  report: Types.Identifier
+
   /// The `string` column naming the model revision it was computed on.
   revision: Types.Identifier
 }
 
-/// The columns stating the range of each entry of a catalogue stated per
-/// range of a position, such as the stations an alignment's design speed
-/// holds between. Each names a declared `number` or `quantity` column other
-/// than the key, both of one kind and unit. The entries of one key state
-/// ranges `[from, to)` that do not overlap, `from` below `to`; the host's
-/// file is refused otherwise.
+/// The columns stating the range of each entry of a catalogue keyed by key and
+/// range, such as the stations an alignment's design speed holds between. Each
+/// names a declared `number` or `quantity` column other than the key, both of
+/// one unit. The entries of one key state ranges `[from, to)` that do not
+/// overlap, `from` below `to`; a `catalogue` node reads one `at` a position,
+/// the value of the range holding it.
 class CatalogueRanges {
   /// The column stating where an entry's range starts (held).
   from: Types.Identifier
+
   /// The column stating where it ends (not held).
-  to: Types.Identifier(this != from)
+  to: Types.Identifier
 }
-
-/// Whether the columns `results` names fit the catalogue's `columns`: each
-/// declared, none the `key`, none named twice, `method`, `report` and
-/// `revision` `string` columns and `date` a `date` or `dateTime` column.
-const function fitsResults(
-  results: CalculationResults,
-  columns: List<Values.TableFileColumn>,
-  key: String
-): Boolean =
-  let (named = List(results.method, results.report, results.date, results.revision))
-  let (kindOf = (id: String) -> columns.findOrNull((it) -> it.id == id)?.kind)
-    named.isDistinct
-      && !named.contains(key)
-      && kindOf.apply(results.method) == "string"
-      && kindOf.apply(results.report) == "string"
-      && kindOf.apply(results.revision) == "string"
-      && Set("date", "dateTime").contains(kindOf.apply(results.date))
-
-/// Whether the columns `ranges` names fit the catalogue's `columns`: both
-/// declared, neither the `key`, and both `number` or both `quantity` of one
-/// unit as stated.
-const function fitsRanges(
-  ranges: CatalogueRanges,
-  columns: List<Values.TableFileColumn>,
-  key: String
-): Boolean =
-  let (start = columns.findOrNull((it) -> it.id == ranges.from))
-  let (end = columns.findOrNull((it) -> it.id == ranges.to))
-    start != null && end != null
-      && ranges.from != key && ranges.to != key
-      && Set("number", "quantity").contains(start.kind)
-      && start.kind == end.kind
-      && start.unit == end.unit
 
 /// A catalogue of material or product data that models leave out or name only
-/// by reference, such as each material's thermal conductivity, taken as values
+/// by reference, such as each material's thermal conductivity, read as values
 /// the catalogue states.
 ///
-/// The ruleset declares only its shape: the text column `key` whose cells
-/// name the entries (a material name, a classification code or a product ID)
-/// and every column the file holds, as a `tableFile` declares them. The host
-/// supplies the entries at check time, beside the model, as a CSV file or one
-/// sheet of an `.xlsx` workbook, with the catalogue's version, so one rule
-/// package serves every catalogue edition. The package states no entries and
-/// no digest.
+/// The ruleset declares only its shape: the text column `key` whose cells name
+/// the entries (a material name, a classification code or a product id) and
+/// every column the file holds, as a `tableFile` declares them (`id`, optional
+/// `header`, `kind`, a quantity's `unit`). The host supplies the rows at check
+/// time, beside the model, as a CSV file or one sheet of an xlsx workbook, with
+/// the catalogue's version, so one rule package serves every catalogue edition.
+/// The file is data, never code.
 ///
-/// A `CatalogueExpression` reads the entry whose key equals its `key`
-/// exactly. Its value is the catalogue's statement, cited with the
-/// catalogue's ID, version, file digest and entry, never the model's. An
-/// empty cell is a value the catalogue states as absent (`null`); a key no
-/// entry has, and a catalogue the host did not supply, leave the reading
-/// object not evaluated, never given a default.
+/// An expression reads an entry's value with a `catalogue` node: the entry
+/// whose key equals the node's `key` exactly. Its value is stated by the
+/// catalogue, cited with the catalogue's id, version, file digest and entry,
+/// never by the model. An empty cell is a value the catalogue states as absent
+/// (`null`); a key no entry has, and a catalogue the host did not supply, leave
+/// the reading object not evaluated, never given a default.
 class CatalogueDefinition {
+  /// Every column of the catalogue's file, the key column included.
+  columns: Listing<Values.TableFileColumn>(!isEmpty, isDistinctBy((it) -> it.id))
+
+  /// Its id.
   id: Types.CatalogueId
+
+  /// The id of the `string` column whose cells name the entries; every entry
+  /// names a distinct, non-blank key.
+  key: Types.Identifier
+
+  /// Its name.
   name: Types.LocalizedText
-  /// Normalized JSON omits it when unset.
+
+  /// What it is, in more words.
   description: Types.LocalizedText?
-  /// The ID of the `string` column whose cells name the entries.
-  key: Types.Identifier(columns.toList().any((it) -> it.id == this && it.kind == "string"))
-  /// Every column of the catalogue's file, the key column included, each
-  /// holding a value: no `reference` or `textPattern` column.
-  columns: Listing<Values.TableFileColumn>(
-    !isEmpty,
-    isDistinctBy((it) -> it.id),
-    isDistinctBy((it) -> it.header ?? it.id),
-    every((it) -> it.kind != "reference" && it.kind != "textPattern")
-  )
-  /// Declares the entries results of an external calculation, each traced to
-  /// its method, report, date and the model revision it was computed on.
-  /// Normalized JSON omits it when unset: a catalogue of material or product
+
+  /// Declares the catalogue's entries stated per range of a position, such as a
+  /// design speed per station range of an alignment: a key then names several
+  /// entries, each holding its range; see `CatalogueRanges`. Omitted for a
+  /// catalogue of one entry per key.
+  ranges: CatalogueRanges?
+
+  /// Declares the catalogue's entries results of an external calculation, each
+  /// traced to its method, report, date and the model revision it was computed
+  /// on; see `CalculationResults`. Omitted for a catalogue of material or product
   /// data.
-  results: CalculationResults?(this == null || fitsResults(this, columns.toList(), key))
-  /// Declares the entries stated per range of a position, such as a design
-  /// speed per station range of an alignment: a key then names several
-  /// entries, each holding its range, and a `CatalogueExpression` takes the
-  /// value `at` a position. Normalized JSON omits it when unset: one entry per
-  /// key.
-  ranges: CatalogueRanges?(this == null || fitsRanges(this, columns.toList(), key))
+  results: CalculationResults?
 }
 
-/// Render a catalogue without an unset description, results or ranges.
-const function normalizedCatalogue(catalogue: CatalogueDefinition): Map<String, Any> =
-  catalogue.toMap().filter((_, value) -> value != null)
+// Rule instances in folders, with their parameter values, applicability,
+// classifications, groupings, relations and derived values.
 
-/// Concrete ruleset package (ABox-like): instances reference definitions by
-/// stable ID. Definition and capability resolution happens in the consuming
-/// application and must fail closed when unavailable.
-schemaVersion: String = Types.schemaVersion
+/// The definition packages its rules use, each once.
+definitionPackages: Listing<UsedDefinitions>(!isEmpty, isDistinctBy((it) -> if (it is String) it else it.id))
+
+/// What the package is.
 package: Types.PackageMetadata
-sources: Mapping<String, Citations.Source>(
-  toMap().every((key, value) -> key == value.id)
-) = new {}
-definitionPackages: Listing<Types.QualifiedIdentifier>(length > 0)
-root: RuleFolder
-/// Classifications the ruleset derives, by ID. Normalized JSON omits it when
-/// empty.
-classifications: Mapping<String, ClassificationDefinition>(
-  toMap().every((key, value) -> key == value.id)
-) = new {}
-/// Groupings the ruleset derives, by ID. Normalized JSON omits it when empty.
-groupings: Mapping<String, GroupingDefinition>(
-  toMap().every((key, value) -> key == value.id)
-) = new {}
-/// Relations the ruleset declares between objects, by ID. Normalized JSON
-/// omits it when empty.
-relations: Mapping<String, RelationDefinition>(
-  toMap().every((key, value) -> key == value.id)
-) = new {}
-/// Values the ruleset derives per object from expressions, by name.
-/// Normalized JSON omits it when empty.
-values: Mapping<Types.Identifier, ValueDefinition> = new {}
-/// Catalogues of material or product data the host supplies at check time,
-/// by ID. Normalized JSON omits it when empty.
-catalogues: Mapping<String, CatalogueDefinition>(
-  toMap().every((key, value) -> key == value.id)
-) = new {}
 
-output {
-  // Omit an empty `classifications`, `groupings`, `relations`, `values` or
-  // `catalogues`, so packages that declare none keep byte-identical
-  // normalized JSON.
-  value =
-    module.toMap().filter((key, value) ->
-      !(
-        Set("classifications", "groupings", "relations", "values", "catalogues").contains(key)
-          && value.isEmpty
-      )
-    )
-  renderer {
-    // Omit defaulted property-, property-pattern-, and source-selector flags,
-    // related-selector quantifiers, unset classification codes, empty rule
-    // refinements, and unset or defaulted expression fields from normalized
-    // JSON.
-    converters {
-      [Expressions.Expression] = (it) -> Expressions.normalizedExpression(it)
-      [RuleInstance] = (it) -> normalizedRuleInstance(it)
-      [RuleFolder] = (it) -> normalizedRuleFolder(it)
-      [CategoryLevel] = (it) -> normalizedCategoryLevel(it)
-      [ClassificationDefinition] = (it) -> normalizedClassification(it)
-      [ClassDefinition] = (it) -> normalizedClass(it)
-      [GroupingDefinition] = (it) -> normalizedGrouping(it)
-      [GroupingKey] = (it) -> normalizedGroupingKey(it)
-      [CatalogueDefinition] = (it) -> normalizedCatalogue(it)
-      [Selectors.DerivedClassSelector] = (it) -> Selectors.normalizedDerivedClassSelector(it)
-      [Selectors.PropertySelector] = (it) -> Selectors.normalizedPropertySelector(it)
-      [Selectors.PropertyPatternSelector] = (it) ->
-        Selectors.normalizedPropertyPatternSelector(it)
-      [Selectors.RelatedSelector] = (it) -> Selectors.normalizedRelatedSelector(it)
-      [Selectors.ClassificationSelector] = (it) ->
-        Selectors.normalizedClassificationSelector(it)
-      [Selectors.SourceSelector] = (it) -> Selectors.normalizedSourceSelector(it)
-    }
+/// The rules.
+root: RuleFolder
+
+/// The lowest version of this format the document needs.
+schemaVersion: Types.FormatVersion = "0.1.0"
+
+/// Catalogues of material or product data the host supplies at check time, by
+/// id.
+catalogues: Mapping<Types.CatalogueId, CatalogueDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
   }
 }
+
+/// Classifications the ruleset derives, by id.
+classifications: Mapping<Types.NonBlankText, ClassificationDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
+  }
+}
+
+/// Groups the ruleset derives from its members, by id.
+groupings: Mapping<Types.DerivedId, GroupingDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
+  }
+}
+
+/// Relations the ruleset declares between objects, by id.
+relations: Mapping<Types.DerivedId, RelationDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
+  }
+}
+
+/// The sources citations name, by id.
+sources: Mapping<Types.QualifiedIdentifier, Citations.Source>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
+  }
+}
+
+/// Values the ruleset derives per object from an expression, by name.
+values: Mapping<Types.NonBlankText, ValueDefinition> = new {}

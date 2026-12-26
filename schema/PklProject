@@ -1,0 +1,23 @@
+/// The Model Checking Specification as a Pkl package.
+amends "pkl:Project"
+
+package {
+  name = "axioval.mcs"
+  version = "0.2.0"
+  baseUri = "package://axioval.github.io/mcs/axioval.mcs"
+  packageZipUrl = "https://github.com/axioval/mcs/releases/download/v\(version)/axioval.mcs@\(version).zip"
+  description = "Write rule packages of the Model Checking Specification (MCS) in Pkl."
+  website = "https://axioval.github.io/mcs"
+  documentation = "https://axioval.github.io/mcs/reference/schema"
+  sourceCode = "https://github.com/axioval/mcs"
+  sourceCodeUrlScheme = "https://github.com/axioval/mcs/blob/v\(version)/schema%{path}#L%{line}-L%{endLine}"
+  issueTracker = "https://github.com/axioval/mcs/issues"
+  license = "Apache-2.0"
+  exclude { "**/AGENTS.md" }
+}
+
+dependencies {
+  ["ifc"] {
+    uri = "package://openbimrs.github.io/pkl/openbim.ifc@0.2.1"
+  }
+}

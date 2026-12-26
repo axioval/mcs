@@ -19,24 +19,17 @@ A vocabulary defines the property once:
 
 ??? example "Show the property definition"
     ```pkl
-    ["axioval:example.ifc.load-bearing"] = new Definitions.PropertyDefinition {
-      id = "axioval:example.ifc.load-bearing"
-      name = new Types.LocalizedText { default = "Load bearing" }
+    ["axioval:example.ifc.load-bearing"] {
+      name { default = "Load bearing" }
       valueKind = "boolean"
-      externalNames {
-        new Definitions.ExternalName {
-          typeSystem = "https://github.com/axioval/mcs/tree/main/examples"
-          name = "axioval:example.ifc.load-bearing"
-        }
-      }
+      externalNames { ifc.name(ifc4x3.release, "LoadBearing") }
     }
     ```
 
 The definition is not nested in a property set. Its stable ID can be reused by
-selectors, templates, and instances. Its `ExternalName` belongs to the example
-vocabulary, so the definition remains project-local: `openbim.ifc` `0.2.0`
-intentionally bundles no verified PSD/QTO occurrences, and MCS does not attach
-an IFC external name from a free-form string.
+selectors, templates, and instances. Its external names say what each release of
+a model schema calls it; a property is found only in models of a release it is
+mapped to.
 
 ## Loose reference: property matters, container does not
 
@@ -47,8 +40,8 @@ an IFC external name from a free-form string.
     }
     ```
 
-A model-specific consumer resolves the project-local concept and traverses the
-model's native relationships. The property may be found in any supported
+A tool resolves the property by its external name and follows the model's own
+relationships. The property may be found in any supported
 container.
 
 Implementations must define deterministic conflict behavior. If the same
@@ -65,10 +58,10 @@ return a conflict. They must not choose one silently.
     }
     ```
 
-Now both local vocabulary facts are normative:
+Now both facts count:
 
 1. the property concept is `axioval:example.ifc.load-bearing`; and
-2. it is related through the local container concept
+2. it is held by the property set
    `axioval:example.ifc.pset-wall-common`.
 
 A matching property in another set is not sufficient.
@@ -89,7 +82,7 @@ A matching property in another set is not sufficient.
 
 When `propertySet` is omitted, an adapter must:
 
-1. resolve the project-local property concept for the active model adapter;
+1. resolve the property for the schema of the model;
 2. collect occurrences across supported property containers;
 3. report missing when no occurrence exists;
 4. converge type-correct occurrences only when their semantic values agree; and
@@ -108,7 +101,5 @@ is significant.
 The official IFC 4.3.2
 [`Pset_WallCommon`](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/Pset_WallCommon.htm)
 documentation lists both `LoadBearing` and `IsExternal` as boolean single-value
-properties. That supports the example's source citation, but it is not a typed
-package occurrence and does not authorize MCS to manufacture an IFC external
-identity. The package-owned template catalog must supply that binding in a
-future release.
+properties. `openbim.ifc` lists no properties yet, so a name such as
+`LoadBearing` is written by hand and not checked against the schema.

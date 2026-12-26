@@ -1,123 +1,46 @@
-amends "../../schema/Definitions.pkl"
+/// Walls and pipe segments, and a template for the engine's clearance check.
+amends "@mcs/Definitions.pkl"
 
 import "@ifc/versions/Ifc4x3.pkl" as ifc4x3
+import "@mcs/adapters/Ifc.pkl" as ifc
 
-import "../../schema/adapters/Ifc.pkl" as ifcAdapter
-import "../../schema/Definitions.pkl"
-import "../../schema/Types.pkl"
-
-package = new Types.PackageMetadata {
+package {
   id = "axioval:example.geometry-clearance-definitions"
-  name = new Types.LocalizedText { default = "IFC geometry clearance definitions" }
-  version = "0.1.0"
-  description = new Types.LocalizedText {
-    default = "Demonstrates package-owned IFC references and an engine clearance capability."
-  }
+  name { default = "IFC geometry clearance definitions" }
+  version = "0.2.0"
+  description { default = "Demonstrates IFC names and a check an engine measures geometry for." }
   repository = "https://github.com/axioval/mcs"
+  license = "Apache-2.0"
 }
 
 objectTypes {
-  ["axioval:example.ifc.wall"] = new Definitions.ObjectTypeDefinition {
-    id = "axioval:example.ifc.wall"
-    name = new Types.LocalizedText { default = "Wall" }
-    externalNames {
-      ifcAdapter.entityExternalName(ifc4x3.entity("IfcWall"))
-    }
+  ["axioval:example.ifc.wall"] {
+    name { default = "Wall" }
+    externalNames { ifc.entityExternalName(ifc4x3.entity("IfcWall")) }
   }
-  ["axioval:example.ifc.pipe-segment"] = new Definitions.ObjectTypeDefinition {
-    id = "axioval:example.ifc.pipe-segment"
-    name = new Types.LocalizedText { default = "Pipe segment" }
-    externalNames {
-      ifcAdapter.entityExternalName(ifc4x3.entity("IfcPipeSegment"))
-    }
+  ["axioval:example.ifc.pipe-segment"] {
+    name { default = "Pipe segment" }
+    externalNames { ifc.entityExternalName(ifc4x3.entity("IfcPipeSegment")) }
   }
 }
-
-/// One parameter of the capability's signature, under the capability's name
-/// and with its `required` flag.
-local function parameter(
-  id_: String,
-  label: String,
-  kind_: Definitions.ParameterKind,
-  required_: Boolean
-): Definitions.ParameterDefinition = new {
-  id = id_
-  name = new Types.LocalizedText { default = label }
-  kind = kind_
-  required = required_
-}
-
-/// An optional length parameter of the signature.
-local function length(id_: String, label: String): Definitions.ParameterDefinition =
-  (parameter(id_, label, "quantity", false)) {
-    unitDimension = "https://qudt.org/vocab/quantitykind/Length"
-  }
-
-local function optional(
-  id_: String,
-  label: String,
-  kind_: Definitions.ParameterKind
-): Definitions.ParameterDefinition = parameter(id_, label, kind_, false)
 
 definitions {
-  // The engine compiles a definition only when it declares the capability's
-  // whole signature: every parameter, with its kind and `required` flag.
-  ["axioval:example.geometry.component-clearance"] = new Definitions.RuleDefinition {
-    id = "axioval:example.geometry.component-clearance"
-    name = new Types.LocalizedText { default = "Component clearance" }
-    description = new Types.LocalizedText {
-      default = "Requires a free volume on a stated side of each selected component."
-    }
+  ["axioval:example.geometry.component-clearance"] {
+    name { default = "Component clearance" }
+    description { default = "Requires a free volume on stated sides of each selected component." }
     capability = "axioval:capability.component-clearance"
+    // The parameters of the check this template offers; `contract/checks.json`
+    // lists all it has.
     parameters {
-      ["side"] = optional("side", "Side", "string")
-      ["sides"] = optional("sides", "Sides", "stringList")
-      ["quantifier"] = optional("quantifier", "Side quantifier", "string")
-      ["front_axis"] = parameter("front_axis", "Front axis", "string", true)
-      ["both_sides"] = optional("both_sides", "Both sides", "boolean")
-      ["width"] = length("width", "Width")
-      ["width_mode"] = optional("width_mode", "Width mode", "string")
-      ["width_minimum"] = length("width_minimum", "Minimum width")
-      ["width_maximum"] = length("width_maximum", "Maximum width")
-      ["depth"] = length("depth", "Depth")
-      ["depth_mode"] = optional("depth_mode", "Depth mode", "string")
-      ["depth_minimum"] = length("depth_minimum", "Minimum depth")
-      ["depth_maximum"] = length("depth_maximum", "Maximum depth")
-      ["depth_from"] = optional("depth_from", "Depth measured from", "string")
-      ["radius"] = length("radius", "Radius")
-      ["height"] = length("height", "Height")
-      ["height_mode"] = optional("height_mode", "Height mode", "string")
-      ["height_minimum"] = length("height_minimum", "Minimum height")
-      ["height_maximum"] = length("height_maximum", "Maximum height")
-      ["size_mode"] = optional("size_mode", "Size mode", "string")
-      ["size_tolerance"] = length("size_tolerance", "Size tolerance")
-      ["offset"] = length("offset", "Offset")
-      ["lateral_offset"] = length("lateral_offset", "Lateral offset")
-      ["align"] = optional("align", "Alignment", "string")
-      ["slide_from"] = length("slide_from", "Slide from")
-      ["slide_to"] = length("slide_to", "Slide to")
-      ["depth_slide_from"] = length("depth_slide_from", "Depth slide from")
-      ["depth_slide_to"] = length("depth_slide_to", "Depth slide to")
-      ["height_reference"] = parameter("height_reference", "Height reference", "string", true)
-      ["vertical_offset"] = length("vertical_offset", "Vertical offset")
-      ["top_datum"] = optional("top_datum", "Top datum", "string")
-      ["top_offset"] = length("top_offset", "Top offset")
-      ["obstacles"] = parameter("obstacles", "Obstacles", "selector", true)
-      ["allowed_intruders"] = optional("allowed_intruders", "Allowed intruders", "selector")
-      ["protrusion"] = length("protrusion", "Allowed protrusion")
-      ["within_space"] = optional("within_space", "Within space", "boolean")
-      ["space_path"] = optional("space_path", "Space path", "stringList")
-      ["wall_selector"] = optional("wall_selector", "Walls", "selector")
-      ["wall_reach"] = length("wall_reach", "Wall reach")
-      ["wall_inset"] = length("wall_inset", "Wall inset")
-      ["support_selector"] = optional("support_selector", "Supports", "selector")
-      ["support_tolerance"] = length("support_tolerance", "Support tolerance")
-      ["clear_width_property"] =
-        optional("clear_width_property", "Clear width property", "propertyReference")
-      ["clear_width_from_leaves"] =
-        optional("clear_width_from_leaves", "Clear width from leaves", "string")
-      ["overall_width"] = optional("overall_width", "Overall width", "propertyReference")
-      ["width_deduction"] = length("width_deduction", "Width deduction")
+      ["sides"] { name { default = "Sides" }; kind = "stringList"; required = false }
+      ["front_axis"] { name { default = "Front axis" }; kind = "string" }
+      ["width_mode"] { name { default = "Width mode" }; kind = "string"; required = false }
+      ["width"] { name { default = "Width" }; kind = "quantity"; unitDimension = "length"; required = false }
+      ["depth"] { name { default = "Depth" }; kind = "quantity"; unitDimension = "length"; required = false }
+      ["height_mode"] { name { default = "Height mode" }; kind = "string"; required = false }
+      ["height"] { name { default = "Height" }; kind = "quantity"; unitDimension = "length"; required = false }
+      ["height_reference"] { name { default = "Height reference" }; kind = "string" }
+      ["obstacles"] { name { default = "Obstacles" }; kind = "selector" }
     }
     tags { "example"; "geometry"; "ifc" }
   }

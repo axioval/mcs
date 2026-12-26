@@ -59,7 +59,12 @@ nav:
       - How Axioval fits together: concepts/layers.md
       - Safe sharing checks: package-contract.md
       - MCS container format: mcs-format.md
-      - Full reference: reference/schema.md
+  - Reference:
+      - The format: reference/schema.md
+      - Checks: reference/checks.md
+      - Measured values: reference/measured.md
+      - Member lists: reference/members.md
+      - Manifest and archive: reference/archive.md
   - Source and community:
       - GitHub home: https://github.com/axioval/mcs
       - How to help: community/contributing.md
@@ -76,6 +81,7 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      toc_depth: 3
   - pymdownx.details
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
@@ -123,7 +129,12 @@ plugins:
             How Axioval fits together: So hängt Axioval zusammen
             Safe sharing checks: Sicheres Teilen
             MCS container format: MCS-Containerformat
-            Full reference: Vollständige Referenz
+            Reference: Referenz
+            The format: Das Format
+            Checks: Prüfungen
+            Measured values: Messwerte
+            Member lists: Elementlisten
+            Manifest and archive: Manifest und Archiv
             Source and community: Quellcode und Gemeinschaft
             GitHub home: GitHub-Startseite
             How to help: Mithelfen

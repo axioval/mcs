@@ -44,20 +44,17 @@ A `RuleDefinition` declares:
 
 ??? example "Show the Pkl template"
     ```pkl
-    ["axioval:example.boolean-property-equals"] = new Definitions.RuleDefinition {
-      id = "axioval:example.boolean-property-equals"
+    ["axioval:example.boolean-property-equals"] {
       capability = "axioval:capability.property-value-equals"
-      name = new Types.LocalizedText { default = "Boolean property equals" }
+      name { default = "Boolean property equals" }
       parameters {
-        ["property"] = new Definitions.ParameterDefinition {
-          id = "property"
-          name = new Types.LocalizedText { default = "Property" }
+        ["property"] {
+          name { default = "Property" }
           kind = "propertyReference"
           referencedValueKind = "boolean"
         }
-        ["expected"] = new Definitions.ParameterDefinition {
-          id = "expected"
-          name = new Types.LocalizedText { default = "Expected" }
+        ["expected"] {
+          name { default = "Expected" }
           kind = "boolean"
         }
       }
@@ -84,14 +81,15 @@ contains them only under `examples/`.
 
 ## 4. Package and normalization
 
-`axioval.json` statically identifies the package and every definition entrypoint.
-Only after all entrypoints are repository-confined and all candidate JSON is
-semantically bound does the output become normalized interchange.
+A package is a folder with its documents, named by `axioval.json`, or an `.mcs`
+archive of them. The documents are declarative JSON in one normal form. Whoever
+writes them, in Pkl, as JSON or in an editor, the same content gives the same
+bytes and the same digest.
 
-A `ruleset` package delivers a rule set; a `definitions` package publishes
-definitions only, such as a library of rule templates. A rule set names the
-definition packages it binds by ID, and a host resolves them from the
-definitions packages it has installed.
+A package with a rule set delivers rules; one without is a library of
+definitions, such as rule templates. A rule set carries the definition packages
+it uses or pins them by version and digest, so it checks the same thing
+wherever it runs. See [Safe package acceptance](../package-contract.md).
 
 <div class="diagram-frame" markdown>
 

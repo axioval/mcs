@@ -14,9 +14,9 @@
 </div>
 
 > [!NOTE]
-> Axioval is an **authoring and interchange contract**, not a checking engine. Pkl
-> produces candidate data; a validator binds it into deterministic normalized
-> JSON; applications lower that data into their own trusted runtime IR.
+> MCS is a **format**, not a checking engine. It states how rules for building
+> models are written down and shared: as data, in one form that every tool reads
+> alike. The engine that runs them is [axioval/engine](https://github.com/axioval/engine).
 
 ## What problem does this solve?
 
@@ -72,80 +72,64 @@ container's name as normative.
 
 [Read the complete tutorial →](https://axioval.github.io/mcs/tutorials/din-276-331/)
 
-## Trust boundary
+## One definition of the format
 
 ```mermaid
 graph LR
-  A[axioval.json] -->|static validation| B[resolved local entrypoints]
-  B -->|sandboxed Pkl eval| C[candidate JSON]
-  C -->|definition + reference binding| D[validated normalized JSON]
-  D -->|typed adapter| E[application IR]
-  E --> F[model checking]
+  C[contract/] --> P[Pkl modules]
+  C --> R[reference pages]
+  C --> E[engine]
+  A[Pkl, JSON or an editor] --> D[documents in normal form]
+  D -->|digest| D
+  D --> M[.mcs archive]
+  M --> E
 ```
 
-> [!WARNING]
-> Raw Pkl evaluator output is **not** portable normalized data. Registry and
-> application implementations must fail closed until manifest validation,
-> sandboxing, definition resolution, property-reference binding, parameter
-> typing, selector validation, and snapshot verification all succeed.
+`contract/` states the format as data, and everything else is written from it or
+held to it. `conformance/` says case by case what a reader must accept and
+refuse, with the digest of every valid document.
 
-## Repository layout
+| Folder | Holds |
+| --- | --- |
+| [`contract/`](contract/) | the format: JSON Schemas and the registries of checks and measured values |
+| [`conformance/`](conformance/) | packages and archives a reader must accept or refuse |
+| [`schema/`](schema/) | the Pkl package `axioval.mcs`, written from the contract |
+| [`examples/`](examples/) | small packages with tests; no production rules |
+| [`scripts/`](scripts/) | the tool `mcs`: check, pack, verify |
+| [`docs/`](docs/) | the website |
 
-```text
-schema/                 Pkl contracts, adapters, and static manifest JSON Schema
-examples/minimal/       smallest complete non-production package
-examples/din-276-331/   vocabulary → template → instance tutorial fixture
-examples/geometry-clearance/ IFC4X3 + geometry package integration
-examples/expressions/   expression rule and derived value
-examples/template-library/ definitions package without a rule set
-examples/installed-library/ rule set resolving an uncarried template library
-docs/                   GitHub Pages source
-scripts/                fail-closed evaluator and normalized binder
-tests/                  positive and negative contract tests
+## Write a package
+
+Depend on the Pkl package and pack the folder with the tool of the
+[latest release](https://github.com/axioval/mcs/releases):
+
+```pkl
+dependencies {
+  ["mcs"] { uri = "package://axioval.github.io/mcs/axioval.mcs@0.2.0" }
+}
 ```
 
-## Specialized OpenBIM contracts
+```bash
+python3 mcs.pyz check my-rules              # structure, format version, digests
+python3 mcs.pyz pack my-rules my-rules.mcs  # and what it means, and its tests
+```
 
-MCS owns rule authoring and normalized transport, not IFC schemas or geometry
-kernel vocabularies. `schema/adapters/` accepts version-bound references from
-`openbim.ifc` and closed capability IDs from `openbim.geometry`, then lowers
-only their stable identifiers into normalized MCS data. The project imports the
-published packages as `@ifc` and `@geometry`; `PklProject.deps.json` locks the
-resolved metadata checksums for
-`package://openbimrs.github.io/pkl/openbim.ifc@0.2.1` and
-`package://openbimrs.github.io/pkl/openbim.geometry@0.1.0`. No engine executes
-`openbim.geometry` capability IDs today; a definition meant for the Axioval
-engine names the engine's own capability. See
-[`examples/geometry-clearance`](examples/geometry-clearance/) for an IFC4X3
-rule that takes its entity names from `openbim.ifc` without duplicating its
-catalog and runs on the engine's `axioval:capability.component-clearance`.
+`pack` and `verify` need the engine's program `axioval`. The whole way is told in
+[Make a bundle](https://axioval.github.io/mcs/authoring/).
 
 <details>
-<summary><strong>Run the complete local gate</strong></summary>
+<summary><strong>Work on this repository</strong></summary>
 
 Install [Pkl 0.32.1](https://pkl-lang.org/) and run:
 
 ```bash
-PATH="$HOME/.local/bin:$PATH" ./scripts/check.sh
+./scripts/check.sh
 npx --yes markdownlint-cli2@0.18.1
 uvx --with-requirements requirements-docs.txt mkdocs build --strict
 ```
 
-The first command validates every example manifest, evaluates all declared
-entrypoints under the repository boundary, binds the result, compares it to
-checked snapshots, and packs and certifies a deterministic temporary MCS file.
-
-To create a transport artifact directly:
-
-```bash
-python3 scripts/mcs.py pack examples/minimal /tmp/minimal.mcs --repository-root .
-python3 scripts/mcs.py inspect /tmp/minimal.mcs
-python3 scripts/mcs.py verify /tmp/minimal.mcs
-```
-
-`inspect` checks container structure and embedded hashes without executing Pkl; it
-does not authenticate a publisher. `verify` is the authoring-side certification
-step; model-checking applications consume only the declarative normalized JSON.
+With `axioval` on the `PATH`, or named by `AXIOVAL`, the gate also packs every
+example, runs its tests and verifies it.
 
 </details>
 

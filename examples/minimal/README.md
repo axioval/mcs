@@ -1,16 +1,11 @@
-# Minimal package example
+# Minimal example
 
-This directory is the only place in the MCS repository containing concrete rule instances.
+One rule: every wall states a reference in `Pset_WallCommon`.
 
-- `definitions.pkl` demonstrates a terminology package.
-- `ruleset.pkl` demonstrates a concrete package that references that terminology.
-- `axioval.json` is the static manifest a registry can inspect without evaluating Pkl.
+- `definitions.pkl` names the wall, the property and its property set, and holds
+  one rule template.
+- `ruleset.pkl` holds the rule, with an image that explains it.
+- `tests/walls.pkl` says which walls of `tests/models/walls.ifc` it must find.
+- `axioval.json` names the documents.
 
-Evaluate the normalized representations:
-
-```bash
-pkl eval -f json definitions.pkl
-pkl eval -f json ruleset.pkl
-```
-
-The example is deliberately non-production. Real official and community packages live in independent repositories and use the same manifest and schema contract.
+It is a teaching example, not a rule for production.
