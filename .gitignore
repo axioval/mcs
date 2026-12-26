@@ -2,6 +2,8 @@ __pycache__/
 *.py[cod]
 site/
 *.mcs
+# but for the conformance cases, which are the files a reader is tested on.
+!conformance/archives/*.mcs
 
 # Unpublished local Pkl package proofs; release commits use remote dependencies.
 .dev-deps/
