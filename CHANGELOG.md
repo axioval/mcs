@@ -8,6 +8,32 @@ once a release is tagged.
 
 ## [Unreleased]
 
+### The format
+
+Version 0.3.0 only adds. Every document that is valid stays valid and keeps its
+version and digest.
+
+- **Selectors that say what is missing**: `certain` takes a selector and leaves
+  an object undecided where a statement the source does not make could change
+  whether it is selected.
+- **Barriers**: the member lists `barrier_openings`, `footholds` and
+  `underside_gaps` tell the largest sphere that passes a railing, the parts one
+  can stand on and the gap beneath it; `handrail_ends` each end of a handrail
+  and what it meets.
+- **Surfaces**: `surface_distances` lists the vertical distance between two
+  surfaces at every place.
+- **Alignments**: `body_station` is the least or greatest station of a body, and
+  `alignment_distances` the clear distances along an alignment to other bodies.
+- **Shared regions**: the coverage values `counterpart_…` take `shared_with`,
+  `meeting`, `gap` and `between`, to ask what covers the region two objects share.
+- **Places**: `guard_edges`, `steps`, `runs`, `edge_curves`, `rail_extensions`
+  and `rail_gaps` tell where their members lie. `guard_edges` takes `corner` and
+  then gives each edge a `key` that lasts from one delivery to the next. A reader
+  of an earlier version refuses these fields; it does not misread them.
+
+The layout of an archive is still 0.2.0. The contract of 0.2.0 stays published
+under its version.
+
 ## [0.2.0] - 2026-12-26
 
 ### The format

@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://axioval.github.io/mcs/contract/0.2.0/archive.schema.json",
+  "$id": "https://axioval.github.io/mcs/contract/0.3.0/archive.schema.json",
   "title": "MCS archive metadata",
   "description": "`META-INF/mcs.json`, the second member of an `.mcs` archive: what package it holds, and every file in it.",
-  "x-version": "0.2.0",
+  "x-version": "0.3.0",
   "type": "object",
   "additionalProperties": false,
   "required": [

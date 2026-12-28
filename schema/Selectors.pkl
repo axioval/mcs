@@ -335,3 +335,21 @@ class RuleOutcomeSelector extends Selector {
   /// The id of the other rule.
   rule: Types.Identifier
 }
+
+/// `operand`, decided only where no missing statement could change it.
+///
+/// Elsewhere a property the source states no value for, or `null`, answers a
+/// comparison with no. Within `certain` it leaves the comparison undecided, and
+/// `allOf`, `anyOf`, `not` and `related` carry that on: an object is selected,
+/// or not, only when that holds however the missing statements were filled in,
+/// and is not evaluated otherwise. An object without a classification in the
+/// system asked for, a source field that holds nothing and an expression that
+/// is `null` count as missing too. What asks for presence itself (`exists`,
+/// `isEmpty`, `isNotEmpty`) and what the engine derives or measures stay
+/// decided.
+///
+/// Since format version 0.3.0.
+class CertainSelector extends Selector {
+  kind: "certain" = "certain"
+  operand: Selector
+}

@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axioval.github.io/mcs/contract/0.2.0/archive.schema.json",
+  "title": "MCS archive metadata",
+  "description": "`META-INF/mcs.json`, the second member of an `.mcs` archive: what package it holds, and every file in it.",
+  "x-version": "0.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "formatVersion",
+    "mediaType",
+    "package",
+    "inventory"
+  ],
+  "properties": {
+    "format": {
+      "const": "axioval.mcs",
+      "description": "What kind of file this is."
+    },
+    "formatVersion": {
+      "const": "0.2.0",
+      "description": "The version of the archive layout."
+    },
+    "mediaType": {
+      "const": "application/vnd.axioval.mcs+zip",
+      "description": "The archive's media type, which its first member `mimetype` holds too."
+    },
+    "package": {
+      "$ref": "#/$defs/Package",
+      "description": "The package."
+    },
+    "inventory": {
+      "type": "array",
+      "minItems": 1,
+      "x-unique-by": "path",
+      "items": {
+        "$ref": "#/$defs/File"
+      },
+      "description": "Every other member of the archive, ordered by path."
+    },
+    "source": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Sources"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The sources the documents were evaluated from, exactly when the archive carries any."
+    }
+  },
+  "$defs": {
+    "Package": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Which package an archive holds, as its rule set states it, or the definition package a library is named by.",
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "schemaVersion"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/PackageKind",
+          "description": "Whether it has rules."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9+.-]*:.+$",
+          "description": "Its id."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+          "description": "Its version."
+        },
+        "schemaVersion": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)$",
+          "description": "The newest format version any of its documents states: what a reader must know to read all of it."
+        }
+      }
+    },
+    "PackageKind": {
+      "type": "string",
+      "description": "What kind of package it is.",
+      "oneOf": [
+        {
+          "const": "ruleset",
+          "description": "A rule set, with the definition packages it carries."
+        },
+        {
+          "const": "definitions",
+          "description": "A library: definition packages without a rule set."
+        }
+      ]
+    },
+    "File": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One member of the archive.",
+      "required": [
+        "path",
+        "role",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[^/\\\\]+(?:/[^/\\\\]+)*$",
+          "description": "Its path in the archive."
+        },
+        "role": {
+          "$ref": "#/$defs/Role",
+          "description": "What it is, which its path decides."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Its size in bytes."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Its SHA-256. A document is stored in its normal form, so this is the digest it is pinned by."
+        }
+      }
+    },
+    "Role": {
+      "type": "string",
+      "description": "What a member of an archive is.",
+      "oneOf": [
+        {
+          "const": "ruleset",
+          "description": "The rule set, `normalized/ruleset.json`."
+        },
+        {
+          "const": "definition",
+          "description": "A definition package, `normalized/definitions/<name>.json`; its name is the first 16 hexadecimal digits of the SHA-256 of its id."
+        },
+        {
+          "const": "file",
+          "description": "A file a document names, at `files/<its path in the package>`."
+        },
+        {
+          "const": "about",
+          "description": "The readme, licence or notices, `about/README…`, `about/LICENSE…` or `about/NOTICE…`."
+        },
+        {
+          "const": "test",
+          "description": "A test, `tests/<its id>.json`."
+        },
+        {
+          "const": "testFile",
+          "description": "A model a test names, at `tests/<its path>`, in a folder of its own."
+        },
+        {
+          "const": "source",
+          "description": "A source file, below `source/`."
+        }
+      ]
+    },
+    "Sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The sources an archive carries, so that anyone can evaluate them again and compare.",
+      "required": [
+        "language",
+        "languageVersion",
+        "packageRoot",
+        "modules"
+      ],
+      "properties": {
+        "language": {
+          "const": "pkl",
+          "description": "What they are written in."
+        },
+        "languageVersion": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "The version they were evaluated with."
+        },
+        "packageRoot": {
+          "type": "string",
+          "pattern": "^source(?:/[^/\\\\]+)*$",
+          "description": "Where the package folder lies among them."
+        },
+        "modules": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The member each document is stored in, by its file in the package folder."
+        }
+      }
+    }
+  }
+}

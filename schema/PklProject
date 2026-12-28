@@ -3,7 +3,7 @@ amends "pkl:Project"
 
 package {
   name = "axioval.mcs"
-  version = "0.2.0"
+  version = "0.3.0"
   baseUri = "package://axioval.github.io/mcs/axioval.mcs"
   packageZipUrl = "https://github.com/axioval/mcs/releases/download/v\(version)/axioval.mcs@\(version).zip"
   description = "Write rule packages of the Model Checking Specification (MCS) in Pkl."
