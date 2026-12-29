@@ -34,6 +34,17 @@ typealias ExpressionComparison = "equals" | "notEquals" | "lessThan" | "lessThan
 /// - `distinctCount`: How many distinct values the members have.
 typealias AggregateFunction = "count" | "sum" | "min" | "max" | "average" | "any" | "all" | "none" | "distinctCount"
 
+/// Which keys a row of a key column stating steps applies to, by the number in
+/// its cell.
+///
+/// - `upTo`: Keys up to the number, itself included.
+/// - `below`: Keys less than the number.
+/// - `from`: Keys from the number on, itself included.
+/// - `above`: Keys greater than the number.
+///
+/// Since format version 0.3.0.
+typealias KeySide = "upTo" | "below" | "from" | "above"
+
 /// How a slope is stated.
 ///
 /// - `ratio`: Rise over run, a plain number.
@@ -122,6 +133,13 @@ class LookupExpression extends Expression {
 
   /// The id of the `table` parameter.
   table: Types.NonBlankText
+
+  /// How a numeric key column states steps, by column ID. Of the rows that apply
+  /// to the key, the one with the nearest number counts; a blank cell is the open
+  /// end. A key column not named is matched exactly.
+  ///
+  /// Since format version 0.3.0.
+  steps: Mapping<String, KeySide> = new {}
 }
 
 /// The `column` cell of the `table` parameter at `key` of its numeric key

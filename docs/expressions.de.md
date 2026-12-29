@@ -232,6 +232,40 @@ numerischen Schlüsselspalte, bilinear, wenn beide gesetzt sind. Eine Zelle, die
 keine Zeile angibt, ist ungeprüft und wird nie von einer entfernteren Zeile
 geborgt; `clamp` gilt für beide Schlüssel.
 
+Eine Tabelle mit Stufen, etwa einer Breite bis 5 Personen, einer bis 20 und
+einer dritten darüber, liest `lookup` mit `steps`. Es nennt je Schlüsselspalte
+mit Zahlen, für welche Schlüssel eine Zeile gilt:
+
+| Stufe | Die Zeile gilt für |
+|---|---|
+| `upTo` | Schlüssel bis zur Zahl in der Zelle, sie eingeschlossen |
+| `below` | Schlüssel kleiner als die Zahl |
+| `from` | Schlüssel ab der Zahl, sie eingeschlossen |
+| `above` | Schlüssel größer als die Zahl |
+
+Von den geltenden Zeilen zählen die, deren übrige Schlüssel am spezifischsten
+sind, und unter ihnen die mit der nächstgelegenen Zahl. Eine leere Zelle ist das
+offene Ende. Gilt keine Zeile, ist das Ergebnis `null`, wie bei jedem `lookup`.
+Ist ein Schlüssel nur als Intervall bekannt, das über eine Stufe reicht, umfasst
+das Ergebnis jeden Wert, den die Zeilen auf beiden Seiten angeben. `steps`
+braucht die Formatversion 0.3.0.
+
+??? example "Breite nach der Zahl der Personen in Stufen anzeigen"
+    ```pkl
+    new Expressions.LookupExpression {
+      table = "width_by_people"
+      keys {
+        ["people"] = new Expressions.PropertyExpression {
+          property = "axioval:example.space.occupants"
+        }
+      }
+      steps {
+        ["people"] = "upTo"
+      }
+      column = "width"
+    }
+    ```
+
 ??? example "Betondeckung an der Spannweite einer Platte anzeigen"
     ```pkl
     new Expressions.InterpolateExpression {

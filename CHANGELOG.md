@@ -16,6 +16,10 @@ version and digest.
 - **Selectors that say what is missing**: `certain` takes a selector and leaves
   an object undecided where a statement the source does not make could change
   whether it is selected.
+- **Tables in steps**: a `lookup` says in `steps` that the rows of a numeric key
+  column apply up to, below, from or above the number in the cell, as standards
+  state limits "up to 7 m" and "up to 13 m". The nearest step counts, and a blank
+  cell is the open end.
 - **Barriers**: the member lists `barrier_openings`, `footholds` and
   `underside_gaps` tell the largest sphere that passes a railing, the parts one
   can stand on and the gap beneath it; `handrail_ends` each end of a handrail

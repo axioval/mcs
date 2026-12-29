@@ -78,6 +78,7 @@ MODULES: dict[str, tuple[str, ...]] = {
         "PropertyScope",
         "ExpressionComparison",
         "AggregateFunction",
+        "KeySide",
         "SlopeForm",
         "DecimalSeparator",
         "Expression",

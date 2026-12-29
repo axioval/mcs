@@ -217,6 +217,39 @@ interpolates linearly along that numeric key column; bilinearly when both are
 set. A cell no row states is not evaluated, never borrowed from a farther row,
 and `clamp` applies to both keys.
 
+A table that states steps, such as one width up to 5 people, another up to 20
+and a third for more, is read by `lookup` with `steps`. It names, per numeric key
+column, which keys a row applies to:
+
+| Step | The row applies to |
+|---|---|
+| `upTo` | keys up to the number in the cell, itself included |
+| `below` | keys less than the number |
+| `from` | keys from the number on, itself included |
+| `above` | keys greater than the number |
+
+Of the rows that apply, those most specific in the other keys count, and of
+these the one with the nearest number. A blank cell is the open end. With no row
+for the key, the result is `null`, as in any `lookup`. A key known only within an
+interval that reaches across a step gives every value the rows on both sides
+state. `steps` needs format version 0.3.0.
+
+??? example "Show a width read by the number of people in steps"
+    ```pkl
+    new Expressions.LookupExpression {
+      table = "width_by_people"
+      keys {
+        ["people"] = new Expressions.PropertyExpression {
+          property = "axioval:example.space.occupants"
+        }
+      }
+      steps {
+        ["people"] = "upTo"
+      }
+      column = "width"
+    }
+    ```
+
 ??? example "Show a cover read at a slab's span"
     ```pkl
     new Expressions.InterpolateExpression {
