@@ -50,4 +50,4 @@ Axioval entscheidet nicht, wie ein Werkzeug ein Gebäudemodell öffnet oder ein 
 !!! success "Sie kennen jetzt die Grundidee"
     Benennen Sie Dinge klar, beschreiben Sie jede Prüfung in kleinen Teilen und geben Sie die vollständige Beschreibung weiter.
 
-[Die vier Bausteine kennenlernen](building-blocks.de.md){ .md-button .md-button--primary }
+[Die vier Teile kennenlernen](building-blocks.de.md){ .md-button .md-button--primary }

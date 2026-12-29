@@ -37,7 +37,7 @@ Axioval hilft Menschen dabei, zu beschreiben, was in einem Gebäudemodell zutref
 
 -   **Seite 2**
 
-    **Vier Bausteine**
+    **Vier Teile**
 
     Lernen Sie Wörterbuch, Rezept, ausgefüllte Karte und Paket kennen.
 

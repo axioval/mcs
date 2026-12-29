@@ -37,7 +37,7 @@ Axioval helps people describe what should be true in a building model. The same 
 
 -   **Page 2**
 
-    **Four building blocks**
+    **Four parts**
 
     Meet the dictionary, recipe, filled card, and bundle.
 

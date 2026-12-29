@@ -1,8 +1,8 @@
-# Four building blocks
+# Four parts
 
 <p class="axioval-kicker">Picture tour: page 2 of 3</p>
 
-Axioval uses four building blocks. Think of them as a dictionary, a recipe, a filled card, and a bundle.
+Axioval uses four parts. Think of them as a dictionary, a recipe, a filled card, and a bundle.
 
 <div class="diagram-frame" markdown>
 
@@ -43,7 +43,7 @@ Before a bundle is used, every name and value is checked. Missing, unclear, or c
 
 ## The wall example
 
-| Building block | In our example |
+| Part | In our example |
 | --- | --- |
 | Dictionary | Wall, Load bearing, External |
 | Recipe | Compare a yes or no fact with an expected answer |

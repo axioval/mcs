@@ -1,8 +1,8 @@
-# Vier Bausteine
+# Vier Teile
 
 <p class="axioval-kicker">Bilderreise: Seite 2 von 3</p>
 
-Axioval verwendet vier Bausteine. Stellen Sie sie sich als Wörterbuch, Rezept, ausgefüllte Karte und Paket vor.
+Axioval verwendet vier Teile. Stellen Sie sie sich als Wörterbuch, Rezept, ausgefüllte Karte und Paket vor.
 
 <div class="diagram-frame" markdown>
 
@@ -43,7 +43,7 @@ Bevor ein Paket verwendet wird, werden alle Namen und Werte geprüft. Fehlende, 
 
 ## Das Wandbeispiel
 
-| Baustein | In unserem Beispiel |
+| Teil | In unserem Beispiel |
 | --- | --- |
 | Wörterbuch | Wand, Tragend, Außen |
 | Rezept | Eine Ja-oder-Nein-Eigenschaft mit einer erwarteten Antwort vergleichen |

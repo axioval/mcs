@@ -50,4 +50,4 @@ Axioval does not decide how a tool opens a building model or draws a result. It 
 !!! success "You have the main idea"
     Name things clearly, describe each check in small parts, and share the complete description.
 
-[Meet the four building blocks](building-blocks.md){ .md-button .md-button--primary }
+[Meet the four parts](building-blocks.md){ .md-button .md-button--primary }

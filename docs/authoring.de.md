@@ -3,7 +3,7 @@
 Ein Paket hält Namen, Prüfungen und Version zusammen, damit ein anderes Team sie begutachten und verwenden kann. Diese Anleitung führt vom leeren Ordner zum getesteten Archiv.
 
 !!! tip "Neu bei Axioval?"
-    Lesen Sie zuerst die [vier Bausteine](guide/building-blocks.md) und das [Wandbeispiel](tutorials/din-276-331.md).
+    Lesen Sie zuerst die [vier Teile](guide/building-blocks.md) und das [Wandbeispiel](tutorials/din-276-331.md).
 
 Sie brauchen drei Programme:
 

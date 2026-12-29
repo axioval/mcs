@@ -4,7 +4,7 @@ A bundle keeps names, checks and version together so that another team can
 review and use them. This guide goes from an empty folder to a tested archive.
 
 !!! tip "New to Axioval?"
-    Read the [four building blocks](guide/building-blocks.md) and the
+    Read the [four parts](guide/building-blocks.md) and the
     [wall example](tutorials/din-276-331.md) first.
 
 You need three programs:
