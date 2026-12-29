@@ -56,6 +56,18 @@ version and digest.
   space, a door or a stair.
 - **Ends and rungs**: `member_ends` lists both ends of a wall, a beam, a barrier or a
   pipe with what each meets, `ladder_rungs` the rungs of a ladder.
+- **Gaps, layers and spaces**: `facing_gaps` lists how far apart two bodies stand where
+  they face each other, `layer_junctions` whether chosen layers run on where elements
+  meet, `reached_spaces` the spaces one gets to through doors and openings.
+- **Volumes and water**: `volume_between`, `volume_below_ground`, `volume_above_ground`
+  and `earthwork_volume` measure parts of bodies beside heights and terrains,
+  `water_basins` the water a floor or a roof holds.
+- **Along alignments**: `sections_along` follows a body from station to station,
+  `sight_field_bodies` lists what stands in the sight field of a crossing, and
+  `envelope_intrusions` takes `widening` by radius and `cant`.
+- **Views, scans and lightning**: `view_angle`, `sky_share` and `window_views` tell what a
+  room sees through its windows, `scan_flatness` and `scan_lean` how a surface was
+  built, `strike_places` where lightning may strike past the air terminals.
 - **Barriers**: the member lists `barrier_openings`, `footholds` and
   `underside_gaps` tell the largest sphere that passes a railing, the parts one
   can stand on and the gap beneath it; `handrail_ends` each end of a handrail
