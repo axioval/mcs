@@ -54,6 +54,8 @@ version and digest.
 - **Alignments beside one another**: `alignment_crossings` and `alignment_spacing`.
 - **Ways that meet**: `passing_routes` lists the walks of other spaces that pass a
   space, a door or a stair.
+- **Ends and rungs**: `member_ends` lists both ends of a wall, a beam, a barrier or a
+  pipe with what each meets, `ladder_rungs` the rungs of a ladder.
 - **Barriers**: the member lists `barrier_openings`, `footholds` and
   `underside_gaps` tell the largest sphere that passes a railing, the parts one
   can stand on and the gap beneath it; `handrail_ends` each end of a handrail
