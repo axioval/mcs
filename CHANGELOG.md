@@ -20,6 +20,10 @@ version and digest.
   column apply up to, below, from or above the number in the cell, as standards
   state limits "up to 7 m" and "up to 13 m". The nearest step counts, and a blank
   cell is the open end.
+- **Ways**: `narrowest_width` is the least clear width of a corridor, a pavement
+  or any other surface one walks on, between what stands in it, and the member list
+  `narrow_places` tells every place narrower than a width, how long it stays so,
+  where it lies and whether another way leads round it.
 - **Barriers**: the member lists `barrier_openings`, `footholds` and
   `underside_gaps` tell the largest sphere that passes a railing, the parts one
   can stand on and the gap beneath it; `handrail_ends` each end of a handrail
