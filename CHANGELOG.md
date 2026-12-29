@@ -30,6 +30,14 @@ version and digest.
   or any other surface one walks on, between what stands in it, and the member list
   `narrow_places` tells every place narrower than a width, how long it stays so,
   where it lies and whether another way leads round it.
+- **Routes**: the member list `route_legs` tells what the shortest walk out of a room
+  passes: the rooms, stairs and ramps in walking order, the door each is entered by,
+  its length, width, step, slope and turn, and how much of it leads one way only.
+- **Along a line**: `line_spacing` takes `along`, so members are spaced along the
+  object's own axis, the longer side of its footprint, its outline all round or the
+  axis it is swept along. `bends` lists the bends of a pipe, a cable or a bar.
+- **Ground**: `terrain_distances` tells how far the top or the underside of an object
+  lies above the supplied terrain at every place, least and greatest.
 - **Barriers**: the member lists `barrier_openings`, `footholds` and
   `underside_gaps` tell the largest sphere that passes a railing, the parts one
   can stand on and the gap beneath it; `handrail_ends` each end of a handrail
@@ -38,6 +46,11 @@ version and digest.
   surfaces at every place.
 - **Alignments**: `body_station` is the least or greatest station of a body, and
   `alignment_distances` the clear distances along an alignment to other bodies.
+  `alignment_pieces` cuts an alignment wherever one of its laws changes and tells
+  curvature, gradient, vertical curvature, cant and height of the same place
+  together; `sight_distances` the least sight distance over every stretch of a road,
+  and `available_sight_distance` takes `over`. `max_along` and `min_along` read
+  `height`.
 - **Shared regions**: the coverage values `counterpart_…` take `shared_with`,
   `meeting`, `gap` and `between`, to ask what covers the region two objects share.
 - **Places**: `guard_edges`, `steps`, `runs`, `edge_curves`, `rail_extensions`,
