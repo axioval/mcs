@@ -38,6 +38,22 @@ version and digest.
   axis it is swept along. `bends` lists the bends of a pipe, a cable or a bar.
 - **Ground**: `terrain_distances` tells how far the top or the underside of an object
   lies above the supplied terrain at every place, least and greatest.
+- **Selections**: everything a value is measured against may be a selector parameter
+  of the rule or, with `@anchor`, the object checked, where only source kinds could be
+  named. So a neighbour's distance to the object checked can be read beside its own
+  height or rating.
+- **Whole plans**: `farthest_distance` tells how far the farthest place of a room lies
+  from its windows or a sign, `overhangs` how far a roof, a storey or a bay reaches
+  beyond each side of what it stands on or of a context zone, `joined_outline` what
+  several objects measure as one, and `centroid` and `centre_distance` where a plan or
+  a body centres.
+- **Bodies**: `body_quality` tells whether a body is closed and in one piece,
+  `embedded_stretches` how long a bar or a pile runs inside other objects.
+- **Devices** reach a field in front of them: `field_angle`, `field_axis`,
+  `field_turn_property` and `least_range` of the `effective_...` values.
+- **Alignments beside one another**: `alignment_crossings` and `alignment_spacing`.
+- **Ways that meet**: `passing_routes` lists the walks of other spaces that pass a
+  space, a door or a stair.
 - **Barriers**: the member lists `barrier_openings`, `footholds` and
   `underside_gaps` tell the largest sphere that passes a railing, the parts one
   can stand on and the gap beneath it; `handrail_ends` each end of a handrail
