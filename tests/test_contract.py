@@ -165,7 +165,12 @@ class ContractTests(unittest.TestCase):
 
     def test_the_schemas_agree_on_the_version(self) -> None:
         version = contract.format_version()
-        for name in ("mcs.schema.json", "manifest.schema.json", "archive.schema.json"):
+        for name in (
+            "mcs.schema.json",
+            "manifest.schema.json",
+            "archive.schema.json",
+            "measurements.schema.json",
+        ):
             stated = contract.read(name)
             self.assertEqual(stated["x-version"], version)
             self.assertEqual(

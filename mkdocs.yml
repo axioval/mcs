@@ -57,6 +57,7 @@ nav:
       - Compute with expressions: expressions.md
   - For tool builders:
       - Primitives and composites: concepts/terms.md
+      - Measurements you supply: concepts/supplied-measurements.md
       - How Axioval fits together: concepts/layers.md
       - Safe sharing checks: package-contract.md
       - MCS container format: mcs-format.md
@@ -128,6 +129,7 @@ plugins:
             Compute with expressions: Mit Ausdrücken rechnen
             For tool builders: Für Werkzeugentwickler
             Primitives and composites: Primitive und Komposite
+            Measurements you supply: Selbst gelieferte Messungen
             How Axioval fits together: So hängt Axioval zusammen
             Safe sharing checks: Sicheres Teilen
             MCS container format: MCS-Containerformat

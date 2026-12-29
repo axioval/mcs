@@ -60,8 +60,9 @@ ihn statt seiner ausgeschriebenen Form nennen.
   einen Aufzählungswert so, wie eine Quelle ihn angibt, etwa `NOTDEFINED`.
 - Ein `property` nennt ein Eigenschaftskonzept mit optionalem genauen
   `propertySet` oder einen Namen einer abgeleiteten Menge: `axioval:measured`,
-  `axioval:classification`, `axioval:group` oder `axioval:value` für einen
-  abgeleiteten Wert. `of: "subject"` liest innerhalb eines Aggregats das von
+  `axioval:classification`, `axioval:group`, `axioval:value` für einen
+  abgeleiteten Wert oder `axioval:supplied` für eine
+  [selbst gelieferte Messung](concepts/supplied-measurements.md). `of: "subject"` liest innerhalb eines Aggregats das von
   der Regel geprüfte Objekt.
 - Ein `parameter` liest einen skalaren Parameter, den die Regel bindet oder
   vorgibt. Ein `lookup` liest die Zelle `column` der spezifischsten Zeile eines

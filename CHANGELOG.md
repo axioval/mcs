@@ -20,6 +20,12 @@ version and digest.
   column apply up to, below, from or above the number in the cell, as standards
   state limits "up to 7 m" and "up to 13 m". The nearest step counts, and a blank
   cell is the open end.
+- **Measurements you supply**: a definition package declares in `measurements` what
+  an engine cannot measure, and whoever checks supplies the results another program
+  computed, as a file beside the model. A result is a value, an interval or the
+  reason there is none. Rules read it in the reserved set `axioval:supplied`.
+  `measurements.schema.json` states the file. No package brings a program, and no
+  engine starts one.
 - **Ways**: `narrowest_width` is the least clear width of a corridor, a pavement
   or any other surface one walks on, between what stands in it, and the member list
   `narrow_places` tells every place narrower than a width, how long it stays so,

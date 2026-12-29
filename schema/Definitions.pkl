@@ -4,6 +4,7 @@
 module axioval.mcs.Definitions
 
 import "Citations.pkl"
+import "Selectors.pkl"
 import "Types.pkl"
 import "Values.pkl"
 
@@ -98,6 +99,37 @@ class PropertySetDefinition {
 
   /// What it is, in more words.
   description: Types.LocalizedText?
+}
+
+/// A measurement an engine does not make: whoever checks supplies its results,
+/// which another program computed, as a file beside the model. The declaration
+/// says what is measured and never how. Rules read it as a property of the set
+/// `axioval:supplied`.
+///
+/// Since format version 0.3.0.
+class MeasurementDefinition {
+  /// The objects it is defined for. Reading it on another is not evaluated.
+  definedFor: Selectors.Selector
+
+  /// Its id.
+  id: Types.QualifiedIdentifier
+
+  /// Its name.
+  name: Types.LocalizedText
+
+  /// What it is computed with, by name. Results computed with anything else are
+  /// not read.
+  arguments: Mapping<Types.NonBlankText, Values.ScalarValue> = new {}
+
+  /// Where it comes from. Citations never change a result.
+  citations: Listing<Citations.Citation>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// What it is, in more words.
+  description: Types.LocalizedText?
+
+  /// What its values are: `length`, `area`, `volume`, `plane_angle`, `time`,
+  /// `level` or a unit such as `W/(m2.K)`. Without it they are plain numbers.
+  dimension: Types.NonBlankText?
 }
 
 /// One named, typed column of a `table` parameter.
@@ -203,6 +235,15 @@ schemaVersion: Types.FormatVersion = "0.1.0"
 
 /// The rule definitions, by id.
 definitions: Mapping<Types.QualifiedIdentifier, RuleDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
+  }
+}
+
+/// The measurements an engine does not make and whoever checks supplies, by id.
+///
+/// Since format version 0.3.0.
+measurements: Mapping<Types.QualifiedIdentifier, MeasurementDefinition>(toMap().every((key, value) -> key == value.id)) = new {
   default { key ->
     id = key
   }

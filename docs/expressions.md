@@ -58,7 +58,8 @@ for it instead of its rendered form.
   value as a source states it, such as `NOTDEFINED`.
 - A `property` names a property concept, with an optional exact `propertySet`,
   or a name of a derived set: `axioval:measured`, `axioval:classification`,
-  `axioval:group`, or `axioval:value` for a derived value. `of: "subject"`
+  `axioval:group`, `axioval:value` for a derived value, or `axioval:supplied`
+  for a [measurement you supply](concepts/supplied-measurements.md). `of: "subject"`
   reads the rule's checked object inside an aggregate.
 - A `parameter` reads a scalar parameter the rule binds or defaults. A
   `lookup` reads the `column` cell of the most specific row of a `table`

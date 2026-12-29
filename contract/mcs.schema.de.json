@@ -519,5 +519,10 @@
 "Keys up to the number, itself included.": "Schlüssel bis zur Zahl, sie eingeschlossen.",
 "Keys less than the number.": "Schlüssel kleiner als die Zahl.",
 "Keys from the number on, itself included.": "Schlüssel ab der Zahl, sie eingeschlossen.",
-"Keys greater than the number.": "Schlüssel größer als die Zahl."
+"Keys greater than the number.": "Schlüssel größer als die Zahl.",
+"The measurements an engine does not make and whoever checks supplies, by id.": "Die Messungen, die eine Engine nicht vornimmt und die der Prüfende liefert, nach ID.",
+"A measurement an engine does not make: whoever checks supplies its results, which another program computed, as a file beside the model. The declaration says what is measured and never how. Rules read it as a property of the set `axioval:supplied`.": "Eine Messung, die eine Engine nicht vornimmt: Wer prüft, liefert ihre Ergebnisse, die ein anderes Programm berechnet hat, als Datei neben dem Modell. Die Deklaration sagt, was gemessen wird, und nie wie. Regeln lesen sie als Eigenschaft der Menge `axioval:supplied`.",
+"What it is computed with, by name. Results computed with anything else are not read.": "Womit sie berechnet wird, nach Namen. Ergebnisse, die mit etwas anderem berechnet wurden, werden nicht gelesen.",
+"The objects it is defined for. Reading it on another is not evaluated.": "Die Objekte, für die sie definiert ist. An einem anderen gelesen, wird sie nicht ausgewertet.",
+"What its values are: `length`, `area`, `volume`, `plane_angle`, `time`, `level` or a unit such as `W/(m2.K)`. Without it they are plain numbers.": "Was ihre Werte sind: `length`, `area`, `volume`, `plane_angle`, `time`, `level` oder eine Einheit wie `W/(m2.K)`. Ohne Angabe sind es reine Zahlen."
 }

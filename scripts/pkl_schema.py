@@ -92,6 +92,7 @@ MODULES: dict[str, tuple[str, ...]] = {
         "ObjectTypeDefinition",
         "PropertyDefinition",
         "PropertySetDefinition",
+        "MeasurementDefinition",
         "TableColumnDefinition",
         "ParameterDefinition",
         "RuleDefinition",

@@ -25,10 +25,12 @@ and everything else follows from it: the Pkl modules, the
 | `relationships.json` | the relationships a path may take beside a model schema's own |
 | `manifest.schema.json` | the manifest of a package folder |
 | `archive.schema.json` | the metadata of an `.mcs` archive |
+| `measurements.schema.json` | a file of [measurements you supply](concepts/supplied-measurements.md) |
 
 The schemas are JSON Schema 2020-12 with a few annotations: `x-since` is the
 format version that brought a part, `x-keyed-by` the member a map is keyed by,
-and `x-unique-by` the member no two entries of a list share. Every version is
+`x-unique-by` the member no two entries of a list share, and `x-reserved-sets`
+the reserved property sets that came with a later version. Every version is
 published under `https://axioval.github.io/mcs/contract/<version>/`.
 
 ## Versions

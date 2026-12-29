@@ -376,6 +376,9 @@ def _registries(node: Any, walk: _Walk, path: str) -> None:
                     walk.came_with(parameter, f"{path}.parameters `{name}`")
     if node.get("propertySet") == MEASURED_SET and type(node.get("property")) is str:
         _measured(node["property"], "values", walk, f"{path}.property")
+    reserved = read("mcs.schema.json")["x-reserved-sets"].get(node.get("propertySet"))
+    if reserved is not None:
+        walk.came_with({"x-since": reserved}, f"{path}.propertySet")
     if node.get("kind") == "measured" and type(node.get("name")) is str:
         _measured(node["name"], "members", walk, f"{path}.name")
     for name, item in node.items():
