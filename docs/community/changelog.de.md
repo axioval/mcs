@@ -20,7 +20,7 @@ Version 0.3.0 ergänzt nur. Jedes gültige Dokument bleibt gültig und behält V
 - **Flächen**: `surface_distances` nennt den senkrechten Abstand zweier Flächen an jeder Stelle.
 - **Achsen**: `body_station` ist die kleinste oder größte Station eines Körpers, `alignment_distances` nennt die lichten Abstände entlang einer Achse zu anderen Körpern.
 - **Gemeinsame Bereiche**: Die Werte `counterpart_…` zur Überdeckung nehmen `shared_with`, `meeting`, `gap` und `between` und fragen so, was den gemeinsamen Bereich zweier Objekte überdeckt.
-- **Orte**: `guard_edges`, `steps`, `runs`, `edge_curves`, `rail_extensions` und `rail_gaps` nennen, wo ihre Elemente liegen. `guard_edges` nimmt `corner` und gibt dann jeder Kante einen `key`, der von einer Lieferung zur nächsten bleibt. Leser einer früheren Version weisen diese Felder ab und lesen sie nicht falsch.
+- **Orte**: `guard_edges`, `steps`, `runs`, `edge_curves`, `rail_extensions`, `rail_gaps`, `landings` und `clear_widths` nennen, wo ihre Elemente liegen, ebenso die neuen Listen zu Umwehrungen und Flächen. `steps`, `edge_curves`, `barrier_openings`, `footholds` und `handrail_ends` geben jedem Element einen `key`, der von einer Lieferung zur nächsten bleibt, `guard_edges` mit `corner`. Leser einer früheren Version weisen diese Felder ab und lesen sie nicht falsch.
 
 Der Aufbau eines Archivs bleibt 0.2.0. Der Vertrag von 0.2.0 bleibt unter seiner Version veröffentlicht.
 

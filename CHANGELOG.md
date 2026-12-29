@@ -26,9 +26,11 @@ version and digest.
   `alignment_distances` the clear distances along an alignment to other bodies.
 - **Shared regions**: the coverage values `counterpart_…` take `shared_with`,
   `meeting`, `gap` and `between`, to ask what covers the region two objects share.
-- **Places**: `guard_edges`, `steps`, `runs`, `edge_curves`, `rail_extensions`
-  and `rail_gaps` tell where their members lie. `guard_edges` takes `corner` and
-  then gives each edge a `key` that lasts from one delivery to the next. A reader
+- **Places**: `guard_edges`, `steps`, `runs`, `edge_curves`, `rail_extensions`,
+  `rail_gaps`, `landings` and `clear_widths` tell where their members lie, as the
+  new lists of barriers and surfaces do. `steps`, `edge_curves`,
+  `barrier_openings`, `footholds` and `handrail_ends` give each member a `key`
+  that lasts from one delivery to the next, `guard_edges` with `corner`. A reader
   of an earlier version refuses these fields; it does not misread them.
 
 The layout of an archive is still 0.2.0. The contract of 0.2.0 stays published
