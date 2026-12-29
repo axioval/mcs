@@ -6,7 +6,7 @@ make molecules.
 | Term | Also called | What it is | In the picture |
 | --- | --- | --- | --- |
 | **Primitive** | building block | The smallest part a rule is composed of: it reads, measures, picks or combines, and judges nothing by itself | particle |
-| **Composite** | capability | A reusable check with an ID and typed parameters | atom |
+| **Composite** | capability | A reusable check with typed parameters, built into an engine or published in a package | atom |
 | **Rule template** | `RuleDefinition` | A composite with its parameters named and explained, the values left open | a formula |
 | **Rule** | `RuleInstance` | A template with its values and the objects it applies to | molecule |
 | **Ruleset** | rulebook | Rules that belong together, shared as a package | material |
@@ -22,13 +22,14 @@ make molecules.
   relationships.
 - **Composites:** [checks](../reference/checks.md).
 
-An engine implements both. A package names them and never brings its own.
+An engine implements the primitives and the composites listed there. A package
+names them and never brings program code of its own.
 
 ## From composites to a rule
 
 A template names exactly one composite. The composite `expression` is open: its
 `requirement` can be any composition of primitives. A template that fixes this
-requirement is a reusable check that needs no new engine.
+requirement is a composite too, and one that needs no new engine.
 
 An `expression` rule can also read how other rules of its ruleset judged the
 same object. That is how one rule rests on several composites.
