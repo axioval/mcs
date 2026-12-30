@@ -17,6 +17,7 @@ Version 0.4.0 ergänzt nur. Jedes gültige Dokument bleibt gültig und behält V
 
 - **Rollen**: Ein Definitionspaket deklariert in `roles`, was Regeln mit ihren Objekten meinen, etwa eine tragende Wand, ohne ein Modellschema zu nennen; der Selektor `role` wählt sie (#26). Eine Eigenschaft darf ohne externe Namen deklariert werden.
 - **Zuordnungen**: Ein mit den Modellen geliefertes Paket sagt in `mappings` für ein Typsystem, welcher Selektor eine Rolle erkennt und welcher Ausdruck eine Eigenschaft liest (#27). Zuordnungen eines Formats, eines Büros und eines Projekts gelten nacheinander. Ein Test nennt die, mit denen seine Modelle gelesen werden.
+- **Auswahl überall**: Jeder Parameter eines Messwerts, der Objekte nennt, nimmt einen Selektor der Regel. `alignment`, `levels`, `roof` und andere nahmen nur Klassennamen.
 
 Der Aufbau eines Archivs bleibt 0.2.0.
 

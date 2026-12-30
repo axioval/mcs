@@ -20,6 +20,8 @@ version and digest.
   which selector recognises a role and which expression reads a property (#27). Mappings
   of a format, an office and a project apply one after another. A test names those its
   models are read with.
+- **Selections everywhere**: every parameter of a measured value that names objects takes a
+  selector of the rule. `alignment`, `levels`, `roof` and others took class names only.
 
 The layout of an archive is still 0.2.0.
 
