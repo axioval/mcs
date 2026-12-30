@@ -22,7 +22,7 @@ Das Format steht einmal, in [`contract/`](https://github.com/axioval/mcs/tree/ma
 | `archive.schema.json` | die Metadaten eines `.mcs`-Archivs |
 | `measurements.schema.json` | eine Datei mit [selbst gelieferten Messungen](concepts/supplied-measurements.md) |
 
-Die Schemas sind JSON Schema 2020-12 mit wenigen Zusätzen: `x-since` ist die Formatversion, mit der ein Teil kam, `x-keyed-by` die Angabe, die in einer Zuordnung der Schlüssel ist, `x-unique-by` die Angabe, die in einer Liste nie doppelt vorkommt, `x-parameter-references` die Angaben, die als `@name` einen Parameter der Regel nennen dürfen, und `x-reserved-sets` die reservierten Eigenschaftsmengen, die mit einer späteren Version kamen. Jede Version steht unter `https://axioval.github.io/mcs/contract/<version>/`.
+Die Schemas sind JSON Schema 2020-12 mit wenigen Zusätzen: `x-since` ist die Formatversion, mit der ein Teil kam, `x-keyed-by` die Angabe, die in einer Zuordnung der Schlüssel ist, `x-unique-by` die Angabe, die in einer Liste nie doppelt vorkommt, `x-references-since` die Version, seit der ein Parameter eines gemessenen Werts `@name` annimmt, `x-parameter-references` die Angaben, die als `@name` einen Parameter der Regel nennen dürfen (`zone.value` die Angabe `value` eines Knotens der Art `zone`), und `x-reserved-sets` die reservierten Eigenschaftsmengen, die mit einer späteren Version kamen. Jede Version steht unter `https://axioval.github.io/mcs/contract/<version>/`.
 
 ## Versionen
 
@@ -91,3 +91,5 @@ Quellen und Zitate sagen, woher eine Regel stammt. Sie ändern nie, was ausgewä
 ## Tests
 
 Ein Paket kann Tests mitliefern: kleine Modelle mit den Objekten, die jede Regel finden muss, und denen, die sie nicht entscheiden kann. Wer das Paket erhält, führt sie mit `axioval test` aus und sieht, dass diese Engine so entscheidet wie die der Autorin oder des Autors. Eine Regel, die der Test nicht nennt, darf nichts finden.
+
+Eine Regel, die gegen das Gelände, gegen Grundstücke und Baugebiete oder gegen das Gebaute misst, wird mit ihnen getestet (seit 0.3.0): Ein Test gibt `terrain` an, LandXML-Dateien, jede das ursprüngliche (`original`) oder das fertige Gelände (`finished`) mit seiner Genauigkeit, `zones`, Dateien mit Kontextzonen, und `pointClouds`, Scans mit ihrer Genauigkeit. Gelände und Scans liegen in den eigenen Koordinaten der Modelle.

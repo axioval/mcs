@@ -344,7 +344,16 @@ class ConformanceTests(unittest.TestCase):
             part
             for part in parts() - found - UNUSED
             if not part.endswith(".label")
-            and not part.startswith(("PackageTest", "TestModel", "TestExpectation"))
+            and not part.startswith(
+                (
+                    "PackageTest",
+                    "TestExpectation",
+                    "TestModel",
+                    "TestPointCloud",
+                    "TestTerrain",
+                    "TestZones",
+                )
+            )
         }
         self.assertEqual(missing, set())
         self.assertEqual(UNUSED & found, set(), "used after all: drop them from UNUSED")

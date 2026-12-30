@@ -130,7 +130,15 @@ MODULES: dict[str, tuple[str, ...]] = {
         "CatalogueDefinition",
         "RuleSetPackage",
     ),
-    "Tests": ("TestModel", "TestExpectation", "PackageTest"),
+    "Tests": (
+        "TestModel",
+        "TestTerrainKind",
+        "TestTerrain",
+        "TestZones",
+        "TestPointCloud",
+        "TestExpectation",
+        "PackageTest",
+    ),
 }
 #: The documents: their members are the module's own, which a package amends.
 DOCUMENTS = {"DefinitionPackage", "RuleSetPackage", "PackageTest"}

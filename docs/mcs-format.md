@@ -17,7 +17,7 @@ the [reference](reference/archive.md).
 | `normalized/definitions/<name>.json` | each definition package carried, named by the first 16 hexadecimal digits of the SHA-256 of its id |
 | `files/<path>` | each file a document names: images and table files |
 | `about/` | readme, licence and notices |
-| `tests/<id>.json`, `tests/<folder>/<file>` | the tests and their models |
+| `tests/<id>.json`, `tests/<folder>/<file>` | the tests and their files: models, terrain, zones, scans |
 | `source/` | optional: what the documents were evaluated from |
 
 The documents are the package. They are stored in their
@@ -42,8 +42,8 @@ writes anything:
   control character, are in Unicode NFC and at most 240 characters long, and no
   two differ only by case;
 - every file is listed in the metadata, and everything listed is there;
-- every file under `files/` and every model is named by a document, and every
-  one that is named is there.
+- every file under `files/` and every file of a test is named by a document, and
+  every one that is named is there.
 
 | Limit | Value |
 | --- | --- |

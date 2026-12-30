@@ -380,7 +380,11 @@ def _registries(node: Any, walk: _Walk, path: str) -> None:
     if reserved is not None:
         walk.came_with({"x-since": reserved}, f"{path}.propertySet")
     for member, since in read("mcs.schema.json")["x-parameter-references"].items():
-        # `@name` in place of a name stands for a parameter of the rule.
+        # `@name` in place of a name stands for a parameter of the rule, here
+        # in a node of any kind or, as `zone.value`, of one.
+        kind, _, member = member.rpartition(".")
+        if kind and node.get("kind") != kind:
+            continue
         stated = node.get(member)
         for name in stated if type(stated) is list else [stated]:
             if type(name) is str and name.startswith("@"):
@@ -399,10 +403,14 @@ def _measured(call: str, section: str, walk: _Walk, path: str) -> None:
         raise UnknownName(f"{path}: unknown measured name `{name}`")
     walk.came_with(entry, f"{path} `{name}`")
     for parameter in parameters:
-        key = parameter.partition("=")[0].strip().lower()
+        key, _, stated = parameter.partition("=")
+        key = key.strip().lower()
         for known in entry["parameters"]:
             if known["name"] == key:
                 walk.came_with(known, f"{path} `{key}`")
+                if stated.strip().startswith("@") and "x-references-since" in known:
+                    since = {"x-since": known["x-references-since"]}
+                    walk.came_with(since, f"{path} `{key}`, one of the rule's,")
 
 
 @cache

@@ -18,9 +18,12 @@ version and digest.
   whether it is selected.
 - **What a rule fills in**: in an expression `@name` stands for a parameter of the
   template, in place of a property, an object type or a step of a path, so one template
-  serves any property, objects and path a rule names.
+  serves any property, objects and path a rule names. In a `zone` it stands for a text.
 - **Objects a member names**: an aggregate ranges over the objects a field of a measured
   member names, `{"kind": "member", "field": "other"}`, and reads anything about them.
+- **Tests on a site**: a package test states the `terrain`, the context `zones` and
+  the `pointClouds` beside its models, so rules on the ground, plots, zoning areas and
+  what was built are tested too.
 - **Labels**: the registry of measured values labels every parameter in English and
   German beside its description.
 - **Tables in steps**: a `lookup` says in `steps` that the rows of a numeric key
@@ -76,6 +79,10 @@ version and digest.
   room sees through its windows, `scan_flatness` and `scan_lean` how a surface was
   built, `strike_places` where lightning may strike past the air terminals.
 
+- **Profiles and directions by the rule**: `@name` in place of the clearance profile of
+  `envelope_intrusions`, or of the direction a measured value takes, stands for a text
+  of the rule.
+- **Luminance**: `luminance` is how light the colours of an object are, from 0 to 1.
 - **Barriers**: the member lists `barrier_openings`, `footholds` and
   `underside_gaps` tell the largest sphere that passes a railing, the parts one
   can stand on and the gap beneath it; `handrail_ends` each end of a handrail

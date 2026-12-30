@@ -132,6 +132,18 @@ def test() -> dict[str, Any]:
     }
 
 
+def on_site() -> dict[str, Any]:
+    """The same test with ground, a plot and a scan beside its model."""
+    return test() | {
+        "schemaVersion": "0.3.0",
+        "terrain": [
+            {"path": "models/ground.xml", "kind": "original", "accuracyMetres": 0.01}
+        ],
+        "zones": [{"path": "models/plot.geojson"}],
+        "pointClouds": [{"path": "models/scan.las", "accuracyMetres": 0.005}],
+    }
+
+
 def with_image(
     document: dict[str, Any], path: str = "images/wall.svg"
 ) -> dict[str, Any]:
@@ -317,6 +329,15 @@ def cases() -> dict[str, tuple[str, bytes, str | None]]:
     )
     good("image", "An image a rule names, under `files/`", plain(pictured))
     good("tests", "A test with its model", plain(tested))
+    beside = {
+        "tests/models/ground.xml": b"<LandXML/>\n",
+        "tests/models/plot.geojson": b"{}\n",
+        "tests/models/scan.las": b"LASF",
+    }
+    sited = package(
+        ruleset(), files={"tests/walls.json": normal(on_site()), **model, **beside}
+    )
+    good("test-terrain-and-zones", "A test with ground, zones and a scan", plain(sited))
     good(
         "about",
         "Readme, licence and notices, with any ending",
@@ -592,6 +613,11 @@ def cases() -> dict[str, tuple[str, bytes, str | None]]:
         "test-model-missing",
         "A test without its model",
         plain(package(ruleset(), files={"tests/walls.json": normal(test())})),
+    )
+    bad(
+        "test-terrain-missing",
+        "A test without its ground",
+        plain({k: v for k, v in sited.items() if not k.endswith("ground.xml")}),
     )
     bad(
         "test-model-unnamed",

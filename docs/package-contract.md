@@ -29,10 +29,13 @@ and everything else follows from it: the Pkl modules, the
 
 The schemas are JSON Schema 2020-12 with a few annotations: `x-since` is the
 format version that brought a part, `x-keyed-by` the member a map is keyed by,
-`x-unique-by` the member no two entries of a list share, `x-parameter-references`
-the members that may name a parameter of the rule as `@name`, and `x-reserved-sets`
-the reserved property sets that came with a later version. Every version is
-published under `https://axioval.github.io/mcs/contract/<version>/`.
+`x-unique-by` the member no two entries of a list share, `x-references-since` the
+version since when a parameter of a measured value takes `@name`,
+`x-parameter-references`
+the members that may name a parameter of the rule as `@name` (`zone.value` the
+member `value` of a node of the kind `zone`), and `x-reserved-sets` the reserved
+property sets that came with a later version. Every version is published under
+`https://axioval.github.io/mcs/contract/<version>/`.
 
 ## Versions
 
@@ -125,3 +128,9 @@ A package can carry tests: small models with the objects each rule must find and
 those it cannot decide. Whoever receives the package runs them with
 `axioval test` and sees that this engine decides it as its author's did. A rule
 the test does not name must find nothing.
+
+A rule that measures against the ground, against plots and zoning areas or against
+what was built is tested with them (since 0.3.0): a test states `terrain`, LandXML
+files, each the `original` or the `finished` ground with its accuracy, `zones`,
+files of context zones, and `pointClouds`, scans with their accuracy. Terrain and
+scans are in the models' own coordinates.

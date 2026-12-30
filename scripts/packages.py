@@ -3,7 +3,7 @@
 
 A folder holds an `axioval.json` naming its documents, which are Pkl modules or
 plain JSON; the files those documents name; and its tests, every document in
-`tests/` with their models in folders below. `docs/mcs-format.md` states the
+`tests/` with their files in folders below. `docs/mcs-format.md` states the
 archive.
 
 This module evaluates the Pkl, checks every document against the contract and
@@ -320,9 +320,10 @@ def _files(package: Package) -> Iterator[tuple[str, tuple[str, bytes]]]:
         for path in _named(document.value if document else None):
             yield f"files/{path}", ("file", _inside(package.folder, path).read_bytes())
     for test in package.tests:
-        for model in test.value["models"]:
-            file = _inside(package.folder / "tests", model["path"])
-            yield f"tests/{model['path']}", ("testFile", file.read_bytes())
+        for kind in ("models", "terrain", "zones", "pointClouds"):
+            for named in test.value.get(kind, []):
+                file = _inside(package.folder / "tests", named["path"])
+                yield f"tests/{named['path']}", ("testFile", file.read_bytes())
     for pattern in ABOUT:
         # A repository's licence holds for the packages in it.
         folders = (

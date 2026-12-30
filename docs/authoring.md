@@ -111,8 +111,8 @@ change it, and everyone who uses the template checks the same thing.
 A fixed requirement can still leave to the rule what it asks about. In an
 expression, `@name` stands for a parameter of the template: in place of a
 property for the one a `propertyReference` names, in place of an object type for
-what a `selector` selects, and as a step of a path for the steps of a
-`stringList`. This needs format version 0.3.0.
+what a `selector` selects, as a step of a path for the steps of a `stringList`,
+and in a `zone` for the text a `string` states. This needs format version 0.3.0.
 
 ??? example "Show such a template"
     ```pkl

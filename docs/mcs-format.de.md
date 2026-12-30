@@ -14,7 +14,7 @@ Diese Seite beschreibt den Aufbau **0.2.0**. Seine Metadaten stehen im Einzelnen
 | `normalized/definitions/<name>.json` | jedes mitgelieferte Definitionspaket, benannt nach den ersten 16 Hexadezimalziffern des SHA-256 seiner Id |
 | `files/<path>` | jede Datei, die ein Dokument nennt: Bilder und Tabellendateien |
 | `about/` | Liesmich, Lizenz und Hinweise |
-| `tests/<id>.json`, `tests/<folder>/<file>` | die Tests und ihre Modelle |
+| `tests/<id>.json`, `tests/<folder>/<file>` | die Tests und ihre Dateien: Modelle, Gelände, Zonen, Scans |
 | `source/` | auf Wunsch: woraus die Dokumente ausgewertet wurden |
 
 Die Dokumente sind das Paket. Sie liegen in ihrer [Normalform](package-contract.md#normalform-und-digest) vor, daher ist der SHA-256 in den Metadaten der Digest, mit dem ein Definitionspaket festgelegt wird. Werkzeuge lesen sie und brauchen kein Pkl.
@@ -30,7 +30,7 @@ Eine ZIP-Datei kann mehrdeutig sein: Zwei Programme sehen darin womöglich versc
 - jede Datei trägt das Datum 1980-01-01 und ist eine gewöhnliche Datei;
 - Namen sind relativ, verwenden `/`, enthalten keine Teile `.` oder `..`, keinen Rückstrich und kein Steuerzeichen, stehen in Unicode NFC und haben höchstens 240 Zeichen, und keine zwei unterscheiden sich nur in der Groß- und Kleinschreibung;
 - jede Datei steht in den Metadaten, und alles, was dort steht, ist da;
-- jede Datei unter `files/` und jedes Modell wird von einem Dokument genannt, und alles Genannte ist da.
+- jede Datei unter `files/` und jede Datei eines Tests wird von einem Dokument genannt, und alles Genannte ist da.
 
 | Grenze | Wert |
 | --- | --- |
