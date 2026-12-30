@@ -11,11 +11,32 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Paket
 
 ## [Unveröffentlicht]
 
+## [0.3.0] - 2026-12-30
+
 ### Das Format
 
 Version 0.3.0 ergänzt nur. Jedes gültige Dokument bleibt gültig und behält Version und Digest.
 
 - **Selektoren, die Fehlendes benennen**: `certain` nimmt einen Selektor und lässt ein Objekt unentschieden, wenn eine fehlende Angabe der Quelle ändern könnte, ob es ausgewählt ist.
+- **Was eine Regel einsetzt**: In einem Ausdruck steht `@name` für einen Parameter der Vorlage, anstelle eines Merkmals, eines Objekttyps oder eines Schritts in einem Pfad. So dient eine Vorlage jedem Merkmal, jedem Objekt und jedem Pfad, den eine Regel nennt. In einer `zone`, im Lichtraumprofil von `envelope_intrusions` und in der Richtung eines Messwerts steht es für einen Text.
+- **Objekte, die ein Element nennt**: Ein Aggregat läuft mit `{"kind": "member", "field": "other"}` über die Objekte, die ein Feld eines gemessenen Elements nennt, und liest alles über sie.
+- **Tests auf einem Grundstück**: Ein Pakettest nennt neben seinen Modellen `terrain`, `zones` und `pointClouds`. So werden auch Regeln zu Gelände, Grundstücken, Baugebieten und Gebautem getestet.
+- **Namen in mehreren Sprachen**: Das `label` eines Ausdrucksknotens nimmt auch einen Text mit Übersetzungen, damit Befunde ihn in der Sprache der Lesenden nennen.
+- **Einheiten**: Ein Parameter eines Messwerts nennt mit `unit` die Einheit seiner Zahl. Winkel, Flächen, Volumen und Anteile haben eine eigene Art. Ein Winkel nimmt die bloße Zahl einer Regel als Grad.
+- **Beschriftungen**: Das Verzeichnis der Messwerte beschriftet jeden Parameter auf Englisch und Deutsch.
+- **Tabellen in Stufen**: Ein `lookup` sagt in `steps`, dass die Zeilen einer Zahlenspalte bis zu, unter, ab oder über der Zahl in der Zelle gelten. Die nächste Stufe zählt, eine leere Zelle ist das offene Ende.
+- **Gelieferte Messwerte**: Ein Definitionspaket erklärt in `measurements`, was eine Engine nicht messen kann. Wer prüft, liefert die Ergebnisse eines anderen Programms als Datei neben dem Modell. Regeln lesen sie im reservierten Set `axioval:supplied`; `measurements.schema.json` beschreibt die Datei.
+- **Wege**: `narrowest_width` ist die kleinste freie Breite einer Fläche, auf der man geht, `narrow_places` nennt jede engere Stelle. `route_legs` nennt, was der kürzeste Weg aus einem Raum durchquert, `passing_routes` die Wege anderer Räume, die an einem Objekt vorbeiführen, und `reached_spaces` die Räume, die man durch Türen und Öffnungen erreicht.
+- **Seiten eines Laufs**: `flight_sides` nennt für jede Seite eines Treppen- oder Rampenlaufs, wie hoch und auf welchem Anteil sie gesichert ist und wie tief es daneben hinabgeht.
+- **Entlang einer Linie**: `line_spacing` nimmt `along`, `bends` nennt die Biegungen eines Rohrs, eines Kabels oder eines Stabs.
+- **Gelände, Volumen und Wasser**: `terrain_distances` nennt die Höhe eines Objekts über dem Gelände. `volume_between`, `volume_below_ground`, `volume_above_ground` und `earthwork_volume` messen Teile von Körpern, `water_basins` das Wasser, das ein Boden oder Dach hält.
+- **Auswahl**: Wogegen ein Wert gemessen wird, kann ein Selektorparameter der Regel oder mit `@anchor` das geprüfte Objekt sein.
+- **Ganze Grundrisse**: `farthest_distance`, `overhangs`, `joined_outline`, `centroid` und `centre_distance`.
+- **Körper**: `body_quality` nennt, ob ein Körper geschlossen und aus einem Stück ist, `embedded_stretches`, wie weit er in anderen Objekten steckt, `member_ends` beide Enden eines Bauteils, `ladder_rungs` die Sprossen einer Leiter, `facing_gaps` die Abstände gegenüberliegender Körper und `layer_junctions`, ob Schichten am Stoß durchlaufen.
+- **Geräte** erreichen ein Feld vor sich: `field_angle`, `field_axis`, `field_turn_property` und `least_range` der Werte `effective_…`.
+- **Trassen**: `alignment_crossings`, `alignment_spacing`, `alignment_pieces`, `sections_along`, `sight_field_bodies` und `sight_distances`; `envelope_intrusions` nimmt `widening` und `cant`, `available_sight_distance` nimmt `over`, `max_along` und `min_along` lesen `height`.
+- **Aussicht, Scans und Blitzschutz**: `view_angle`, `sky_share` und `window_views` nennen, was ein Raum durch seine Fenster sieht, `scan_flatness` und `scan_lean`, wie eine Fläche gebaut wurde, `strike_places`, wo ein Blitz an den Fangeinrichtungen vorbei einschlagen kann.
+- **Leuchtdichte**: `luminance` nennt von 0 bis 1, wie hell die Farben eines Objekts sind.
 - **Umwehrungen**: Die Elementlisten `barrier_openings`, `footholds` und `underside_gaps` nennen die größte Kugel, die durch ein Geländer passt, die Teile, auf die man treten kann, und den Spalt darunter; `handrail_ends` nennt jedes Ende eines Handlaufs und worauf es trifft.
 - **Flächen**: `surface_distances` nennt den senkrechten Abstand zweier Flächen an jeder Stelle.
 - **Achsen**: `body_station` ist die kleinste oder größte Station eines Körpers, `alignment_distances` nennt die lichten Abstände entlang einer Achse zu anderen Körpern.

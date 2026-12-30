@@ -8,6 +8,8 @@ once a release is tagged.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
 ### The format
 
 Version 0.3.0 only adds. Every document that is valid stays valid and keeps its
@@ -86,7 +88,6 @@ version and digest.
 - **Views, scans and lightning**: `view_angle`, `sky_share` and `window_views` tell what a
   room sees through its windows, `scan_flatness` and `scan_lean` how a surface was
   built, `strike_places` where lightning may strike past the air terminals.
-
 - **Profiles and directions by the rule**: `@name` in place of the clearance profile of
   `envelope_intrusions`, or of the direction a measured value takes, stands for a text
   of the rule.
