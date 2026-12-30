@@ -108,7 +108,9 @@ ihn statt seiner ausgeschriebenen Form nennen.
   optionaler Selektor `where` filtert die Mitglieder, und `value`
   wird für jedes ausgewertet; eine Zählung nimmt kein `value`, jede andere
   Funktion braucht eines. Im `value` eines Aggregats über gemessene Mitglieder
-  nennt die reservierte Menge `axioval:member` die Felder jedes Mitglieds.
+  nennt die reservierte Menge `axioval:member` die Felder jedes Mitglieds. Darin läuft ein
+  Aggregat über `member` über die Objekte, die das Feld `field` des Mitglieds
+  nennt, etwa den Raum, durch den ein Abschnitt eines Wegs führt (seit 0.3.0).
 - `argmin` und `argmax` wählen das Mitglied, dessen `by`, eine Zahl, am
   kleinsten oder größten ist, und lesen sein `value`; so bezieht sich eine
   Regel auf das maßgebende Mitglied: die steilste Dachfläche, den längsten

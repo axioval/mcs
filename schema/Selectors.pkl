@@ -96,8 +96,9 @@ class AllSelector extends Selector {
 class EntityTypeSelector extends Selector {
   kind: "entityType" = "entityType"
 
-  /// The id of the object type.
-  objectType: Types.QualifiedIdentifier
+  /// The id of the object type, or `@name` for what the rule's `selector`
+  /// parameter `name` selects (since 0.3.0).
+  objectType: Types.ConceptReference
 
   /// Whether its subtypes count too.
   includeSubtypes: Boolean = true

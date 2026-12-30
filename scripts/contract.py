@@ -379,6 +379,12 @@ def _registries(node: Any, walk: _Walk, path: str) -> None:
     reserved = read("mcs.schema.json")["x-reserved-sets"].get(node.get("propertySet"))
     if reserved is not None:
         walk.came_with({"x-since": reserved}, f"{path}.propertySet")
+    for member, since in read("mcs.schema.json")["x-parameter-references"].items():
+        # `@name` in place of a name stands for a parameter of the rule.
+        stated = node.get(member)
+        for name in stated if type(stated) is list else [stated]:
+            if type(name) is str and name.startswith("@"):
+                walk.came_with({"x-since": since}, f"{path}.{member} `{name}`")
     if node.get("kind") == "measured" and type(node.get("name")) is str:
         _measured(node["name"], "members", walk, f"{path}.name")
     for name, item in node.items():

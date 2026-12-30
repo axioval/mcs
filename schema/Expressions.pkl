@@ -832,6 +832,18 @@ class MeasuredSource extends AggregateSource {
   name: Types.NonBlankText
 }
 
+/// The objects a field of the measured member in scope names, such as the space
+/// a leg of a route leads over: only within the `value` of an aggregate over a
+/// measured list. Each of them is in scope inside.
+///
+/// Since format version 0.3.0.
+class MemberSource extends AggregateSource {
+  kind: "member" = "member"
+
+  /// The field that names objects.
+  field: String
+}
+
 /// An expression the check evaluates per object; its types are checked before
 /// anything is evaluated.
 class ExpressionValue extends Values.ParameterValue {

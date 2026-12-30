@@ -29,7 +29,8 @@ and everything else follows from it: the Pkl modules, the
 
 The schemas are JSON Schema 2020-12 with a few annotations: `x-since` is the
 format version that brought a part, `x-keyed-by` the member a map is keyed by,
-`x-unique-by` the member no two entries of a list share, and `x-reserved-sets`
+`x-unique-by` the member no two entries of a list share, `x-parameter-references`
+the members that may name a parameter of the rule as `@name`, and `x-reserved-sets`
 the reserved property sets that came with a later version. Every version is
 published under `https://axioval.github.io/mcs/contract/<version>/`.
 

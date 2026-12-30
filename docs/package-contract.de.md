@@ -22,7 +22,7 @@ Das Format steht einmal, in [`contract/`](https://github.com/axioval/mcs/tree/ma
 | `archive.schema.json` | die Metadaten eines `.mcs`-Archivs |
 | `measurements.schema.json` | eine Datei mit [selbst gelieferten Messungen](concepts/supplied-measurements.md) |
 
-Die Schemas sind JSON Schema 2020-12 mit wenigen Zusätzen: `x-since` ist die Formatversion, mit der ein Teil kam, `x-keyed-by` die Angabe, die in einer Zuordnung der Schlüssel ist, `x-unique-by` die Angabe, die in einer Liste nie doppelt vorkommt, und `x-reserved-sets` die reservierten Eigenschaftsmengen, die mit einer späteren Version kamen. Jede Version steht unter `https://axioval.github.io/mcs/contract/<version>/`.
+Die Schemas sind JSON Schema 2020-12 mit wenigen Zusätzen: `x-since` ist die Formatversion, mit der ein Teil kam, `x-keyed-by` die Angabe, die in einer Zuordnung der Schlüssel ist, `x-unique-by` die Angabe, die in einer Liste nie doppelt vorkommt, `x-parameter-references` die Angaben, die als `@name` einen Parameter der Regel nennen dürfen, und `x-reserved-sets` die reservierten Eigenschaftsmengen, die mit einer späteren Version kamen. Jede Version steht unter `https://axioval.github.io/mcs/contract/<version>/`.
 
 ## Versionen
 

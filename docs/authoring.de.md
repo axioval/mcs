@@ -95,6 +95,8 @@ Eine Vorlage nennt eine Prüfung, die eine Engine hat, und die Parameter, die Re
 
 Eine Vorlage kann einen Parameter mit `` `fixed` = true `` festlegen. Regeln können ihn dann nicht ändern, und alle, die die Vorlage verwenden, prüfen dasselbe.
 
+Eine festgelegte Anforderung kann der Regel trotzdem überlassen, wonach sie fragt. In einem Ausdruck steht `@name` für einen Parameter der Vorlage: anstelle einer Eigenschaft für die, die ein `propertyReference` nennt, anstelle eines Objekttyps für das, was ein `selector` auswählt, und als Schritt eines Pfads für die Schritte einer `stringList`. Das braucht die Formatversion 0.3.0. Die [englische Seite](https://axioval.github.io/mcs/authoring/) zeigt ein Beispiel.
+
 ## 5. Die Regeln schreiben
 
 `ruleset.pkl` ergänzt `@mcs/RuleSets.pkl`, nennt die verwendeten Definitionspakete und gibt die Regeln an.

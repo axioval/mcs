@@ -101,7 +101,9 @@ for it instead of its rendered form.
   selector filters the members, and `value` is evaluated for each; a count
   takes no `value`, every
   other function needs one. Inside the `value` of an aggregate over measured
-  members, the reserved set `axioval:member` names each member's fields.
+  members, the reserved set `axioval:member` names each member's fields, and an
+  aggregate over `member` ranges over the objects its `field` names, such as
+  the space a leg of a route leads over (since 0.3.0).
 - `argmin` and `argmax` choose the member whose `by`, a number, is least or
   greatest and read its `value`, so a rule refers to the decisive member: the
   steepest roof face, the longest escape route. They range `over` members and

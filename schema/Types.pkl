@@ -14,6 +14,10 @@ typealias Identifier = String(matches(Regex(#"[a-z][A-Za-z0-9]*(?:[._-][A-Za-z0-
 /// address.
 typealias QualifiedIdentifier = String(matches(Regex(#"[a-z][a-z0-9+.-]*:.+"#)))
 
+/// The id of a concept, or `@` and the name of a parameter of the rule that
+/// stands for it.
+typealias ConceptReference = String(matches(Regex(#"(?:@[A-Za-z_][A-Za-z0-9_.-]*|[a-z][a-z0-9+.-]*:.+)"#)))
+
 /// A semantic version, such as `1.4.0`.
 typealias SemanticVersion = String(matches(Regex(#"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?"#)))
 

@@ -16,6 +16,13 @@ version and digest.
 - **Selectors that say what is missing**: `certain` takes a selector and leaves
   an object undecided where a statement the source does not make could change
   whether it is selected.
+- **What a rule fills in**: in an expression `@name` stands for a parameter of the
+  template, in place of a property, an object type or a step of a path, so one template
+  serves any property, objects and path a rule names.
+- **Objects a member names**: an aggregate ranges over the objects a field of a measured
+  member names, `{"kind": "member", "field": "other"}`, and reads anything about them.
+- **Labels**: the registry of measured values labels every parameter in English and
+  German beside its description.
 - **Tables in steps**: a `lookup` says in `steps` that the rows of a numeric key
   column apply up to, below, from or above the number in the cell, as standards
   state limits "up to 7 m" and "up to 13 m". The nearest step counts, and a blank
@@ -68,6 +75,7 @@ version and digest.
 - **Views, scans and lightning**: `view_angle`, `sky_share` and `window_views` tell what a
   room sees through its windows, `scan_flatness` and `scan_lean` how a surface was
   built, `strike_places` where lightning may strike past the air terminals.
+
 - **Barriers**: the member lists `barrier_openings`, `footholds` and
   `underside_gaps` tell the largest sphere that passes a railing, the parts one
   can stand on and the gap beneath it; `handrail_ends` each end of a handrail

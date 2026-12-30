@@ -33,6 +33,7 @@ MODULES: dict[str, tuple[str, ...]] = {
         "FormatVersion",
         "Identifier",
         "QualifiedId",
+        "ConceptReference",
         "SemanticVersion",
         "DerivedId",
         "CatalogueId",

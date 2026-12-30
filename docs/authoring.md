@@ -108,6 +108,43 @@ write the requirement as an [expression](expressions.md).
 A template can fix a parameter with `` `fixed` = true ``. Rules then cannot
 change it, and everyone who uses the template checks the same thing.
 
+A fixed requirement can still leave to the rule what it asks about. In an
+expression, `@name` stands for a parameter of the template: in place of a
+property for the one a `propertyReference` names, in place of an object type for
+what a `selector` selects, and as a step of a path for the steps of a
+`stringList`. This needs format version 0.3.0.
+
+??? example "Show such a template"
+    ```pkl
+    ["example.served-load"] {
+      name { default = "The load served stays below a limit" }
+      capability = "axioval:capability.expression"
+      parameters {
+        ["served"] { name { default = "Objects served" }; kind = "selector" }
+        ["load"] { name { default = "Load" }; kind = "propertyReference" }
+        ["limit"] { name { default = "Limit" }; kind = "quantity" }
+        ["requirement"] {
+          name { default = "Requirement" }
+          kind = "expression"
+          `fixed` = true
+          defaultValue = new Values.ExpressionValue {
+            value = new Expressions.CompareExpression {
+              operator = "lessThanOrEquals"
+              left = new Expressions.AggregateExpression {
+                `function` = "sum"
+                over = new Expressions.SelectorSource {
+                  selector = new Selectors.EntityTypeSelector { objectType = "@served" }
+                }
+                value = new Expressions.PropertyExpression { property = "@load" }
+              }
+              right = new Expressions.ParameterExpression { name = "limit" }
+            }
+          }
+        }
+      }
+    }
+    ```
+
 ## 5. Write the rules
 
 `ruleset.pkl` amends `@mcs/RuleSets.pkl`, names the definition packages it uses
