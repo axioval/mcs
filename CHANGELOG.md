@@ -45,6 +45,9 @@ version and digest.
   or any other surface one walks on, between what stands in it, and the member list
   `narrow_places` tells every place narrower than a width, how long it stays so,
   where it lies and whether another way leads round it.
+- **Sides of a flight**: the member list `flight_sides` tells of each side of a stair
+  flight or a ramp's run how high barriers guard it above the pitch line, the share they
+  run along and the fall beside it.
 - **Routes**: the member list `route_legs` tells what the shortest walk out of a room
   passes: the rooms, stairs and ramps in walking order, the door each is entered by,
   its length, width, step, slope and turn, and how much of it leads one way only.
