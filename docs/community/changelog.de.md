@@ -11,6 +11,15 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Paket
 
 ## [Unveröffentlicht]
 
+### Das Format
+
+Version 0.4.0 ergänzt nur. Jedes gültige Dokument bleibt gültig und behält Version und Digest.
+
+- **Rollen**: Ein Definitionspaket deklariert in `roles`, was Regeln mit ihren Objekten meinen, etwa eine tragende Wand, ohne ein Modellschema zu nennen; der Selektor `role` wählt sie (#26). Eine Eigenschaft darf ohne externe Namen deklariert werden.
+- **Zuordnungen**: Ein mit den Modellen geliefertes Paket sagt in `mappings` für ein Typsystem, welcher Selektor eine Rolle erkennt und welcher Ausdruck eine Eigenschaft liest (#27). Zuordnungen eines Formats, eines Büros und eines Projekts gelten nacheinander. Ein Test nennt die, mit denen seine Modelle gelesen werden.
+
+Der Aufbau eines Archivs bleibt 0.2.0.
+
 ## [0.3.0] - 2026-12-30
 
 ### Das Format

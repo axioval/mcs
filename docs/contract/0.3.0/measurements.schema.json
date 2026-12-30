@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axioval.github.io/mcs/contract/0.3.0/measurements.schema.json",
+  "title": "Supplied measurements",
+  "description": "The results of one measurement a definition package declares, as another program computed them. Whoever checks supplies the file beside the model; it is never part of a package.",
+  "x-version": "0.3.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "formatVersion",
+    "measurement",
+    "computedBy",
+    "date",
+    "models",
+    "results"
+  ],
+  "properties": {
+    "format": {
+      "const": "axioval.measurements",
+      "description": "What the file is."
+    },
+    "formatVersion": {
+      "const": "0.1.0",
+      "description": "The version of this file format, which has its own."
+    },
+    "measurement": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "The id of the measurement, as the definition package declares it."
+    },
+    "arguments": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "https://axioval.github.io/mcs/contract/0.3.0/mcs.schema.json#/$defs/ScalarValue"
+      },
+      "description": "What it was computed with. Exactly what the declaration states, or the results are not read."
+    },
+    "computedBy": {
+      "$ref": "#/$defs/Program",
+      "description": "The program that computed the results, as it names itself."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "The day they were computed."
+    },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "The revisions of the models they were computed on: `sha256:` and the digest of the file, or a revision whoever checks states for it. An object of a model of another revision is not evaluated."
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The unit of every value, of the declared dimension; none for plain numbers."
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Result"
+      },
+      "description": "The result for each object, by its GlobalId, or by its identity in the model where it has none. An object is stated once."
+    }
+  },
+  "$defs": {
+    "Program": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "description": "A program and its version.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Its name."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Its version."
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "description": "The digest of the program. It is recorded; nobody checks it."
+        }
+      }
+    },
+    "Result": {
+      "description": "A value, an interval sure to hold it, or why it was not measured.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "The value."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lower",
+            "upper"
+          ],
+          "properties": {
+            "lower": {
+              "type": "number",
+              "description": "The least value it may have."
+            },
+            "upper": {
+              "type": "number",
+              "description": "The greatest value it may have."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "notMeasured"
+          ],
+          "properties": {
+            "notMeasured": {
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Why the program did not measure the object."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

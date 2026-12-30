@@ -8,8 +8,9 @@ returns three things: whether it conforms, its normal form, and the format
 version it needs.
 
 The schema uses a small part of JSON Schema 2020-12. `default` is the value a
-normal form leaves out, and four annotations add to it: `x-version`, the
+normal form leaves out, and five annotations add to it: `x-version`, the
 version of the contract; `x-since`, the version that brought a part;
+`x-optional-since`, the version from which it may be left out;
 `x-keyed-by`, the member of its entries a map is keyed by; and `x-unique-by`,
 the member no two entries of a list share. What a schema cannot state, such as
 a reference that names nothing, is for a checking engine to refuse; the
@@ -309,6 +310,12 @@ def _object(
                 )
         else:
             _fail(path, f"unknown member `{name}`")
+    # What only a later version lets one leave out needs that version.
+    for name, part in properties.items():
+        if "x-optional-since" in part and name not in result:
+            walk.came_with(
+                {"x-since": part["x-optional-since"]}, f"{path} without `{name}`"
+            )
     missing = [name for name in required if name not in value]
     if missing:
         _fail(path, f"lacks {', '.join(f'`{name}`' for name in missing)}")

@@ -31,6 +31,10 @@ Jedes Konzept hat eine stabile qualifizierte ID und kann verifizierte
 ordnen nur authentifizierte Bindungen unterstützten Modellschemata zu;
 projektlokale Konzepte bleiben ausdrücklich lokal.
 
+Ein Paket kann auch **Rollen** deklarieren. Sie sagen, was eine Regel mit einem Objekt
+meint, und nennen kein Modellschema. [Zuordnungen](roles.md), die mit den Modellen
+geliefert werden, sagen, wie eines sie angibt.
+
 !!! important
     `PropertySetDefinition` führt Eigenschaften **nicht** auf und besitzt sie nicht. Eine Eigenschaft kann in mehreren externen Containern erscheinen. Die Containerzugehörigkeit wird erst normativ, wenn ein Selektor oder `PropertyReferenceValue` ein Set nennt.
 

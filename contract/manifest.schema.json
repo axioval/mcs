@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://axioval.github.io/mcs/contract/0.3.0/manifest.schema.json",
+  "$id": "https://axioval.github.io/mcs/contract/0.4.0/manifest.schema.json",
   "title": "MCS package folder",
   "description": "`axioval.json`: which files of a folder hold the documents of a rule package. What the package is called, its version and its licence are stated once, in the documents.",
-  "x-version": "0.3.0",
+  "x-version": "0.4.0",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -9,6 +9,8 @@ decides every case as stated, and finds the stated digests, reads the format.
   `change`, a JSON Patch ([RFC 6902](https://www.rfc-editor.org/rfc/rfc6902))
   of `add`, `replace` and `remove`, to `{"ruleset": …, "definitions": […]}`.
   `files` replaces the files of the base.
+  A definition package with `mappings` is supplied with the models, after what the
+  others declare and in the order given.
 - `archives.json` lists `.mcs` files in `archives/`.
 
 A valid case states the format version it `needs` and the `digests` of its

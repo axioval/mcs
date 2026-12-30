@@ -10,7 +10,7 @@
     },
     "package://axioval.github.io/mcs/axioval.mcs@0": {
       "type": "local",
-      "uri": "projectpackage://axioval.github.io/mcs/axioval.mcs@0.3.0",
+      "uri": "projectpackage://axioval.github.io/mcs/axioval.mcs@0.4.0",
       "path": "schema"
     }
   }

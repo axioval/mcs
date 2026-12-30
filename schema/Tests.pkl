@@ -3,6 +3,7 @@
 /// Written by `scripts/pkl_schema.py` from `contract/mcs.schema.json`.
 module axioval.mcs.Tests
 
+import "RuleSets.pkl"
 import "Selectors.pkl"
 import "Types.pkl"
 
@@ -101,6 +102,12 @@ description: Types.LocalizedText?
 
 /// The outcome expected of each rule, by its id.
 expect: Mapping<Types.Identifier, TestExpectation> = new {}
+
+/// The mappings the models are read with, in the order they apply. A rule set
+/// recommends them by this, and never applies them itself.
+///
+/// Since format version 0.4.0.
+mappings: Listing<RuleSets.UsedDefinitions> = new {}
 
 /// The scans of what was built, in the models' own coordinates.
 ///

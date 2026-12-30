@@ -57,6 +57,7 @@ nav:
       - Compute with expressions: expressions.md
   - For tool builders:
       - Primitives and composites: concepts/terms.md
+      - Roles and mappings: concepts/roles.md
       - Measurements you supply: concepts/supplied-measurements.md
       - How Axioval fits together: concepts/layers.md
       - Safe sharing checks: package-contract.md
@@ -129,6 +130,7 @@ plugins:
             Compute with expressions: Mit Ausdrücken rechnen
             For tool builders: Für Werkzeugentwickler
             Primitives and composites: Primitive und Komposite
+            Roles and mappings: Rollen und Zuordnungen
             Measurements you supply: Selbst gelieferte Messungen
             How Axioval fits together: So hängt Axioval zusammen
             Safe sharing checks: Sicheres Teilen

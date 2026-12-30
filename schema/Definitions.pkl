@@ -4,6 +4,7 @@
 module axioval.mcs.Definitions
 
 import "Citations.pkl"
+import "Expressions.pkl"
 import "Selectors.pkl"
 import "Types.pkl"
 import "Values.pkl"
@@ -57,9 +58,6 @@ class ObjectTypeDefinition {
 /// A reusable property and what the model schemas call it. It belongs to no
 /// property set.
 class PropertyDefinition {
-  /// What the model schemas call it, one name for each release.
-  externalNames: Listing<ExternalName>(!isEmpty, isDistinctBy((it) -> it.typeSystem))
-
   /// Its id.
   id: Types.QualifiedIdentifier
 
@@ -74,6 +72,10 @@ class PropertyDefinition {
 
   /// What it is, in more words.
   description: Types.LocalizedText?
+
+  /// What the model schemas call it, one name for each release. A property
+  /// without any is read as the mappings supplied with the models state it.
+  externalNames: Listing<ExternalName>(isDistinctBy((it) -> it.typeSystem)) = new {}
 
   /// The dimension of a `quantity`: `length`, `area`, `volume`, `plane_angle`,
   /// `level`, a unit such as `W/(m2.K)`, or a QUDT quantity kind. Without it the
@@ -224,6 +226,111 @@ class RuleDefinition {
   tags: Listing<String> = new {}
 }
 
+/// What an object is, in terms of no model schema: the kinds measured values
+/// are defined for.
+///
+/// The first five divide every object; the others are finer, each within one of
+/// those.
+///
+/// - `physical`: A physical element: built, installed or placed, occupying
+///   space.
+/// - `spatial`: A spatial element: a site, building, storey, space or zone.
+/// - `void`: A void another element is cut by: an opening or a recess.
+/// - `virtual`: A virtual element: a boundary drawn where nothing is built.
+/// - `abstract`: Anything else: a group, a system, a grid, an annotation, a
+///   type.
+/// - `space`: A space or a zone of space: a volume of air, indoors or outdoors.
+/// - `storey`: A storey of a building.
+/// - `door`: A door or gate.
+/// - `window`: A window.
+/// - `stair`: A whole stair, or one modelled as a single body.
+/// - `stairFlight`: One flight of a stair.
+/// - `ramp`: A whole ramp, or one modelled as a single body.
+/// - `rampFlight`: One flight of a ramp.
+/// - `slab`: A slab, or a layer or plate laid as one: a floor, a landing, a
+///   pavement, a ramp or flight modelled as a slab.
+/// - `alignment`: An alignment of a road or railway.
+///
+/// Since format version 0.4.0.
+typealias ObjectKind = "physical" | "spatial" | "void" | "virtual" | "abstract" | "space" | "storey" | "door" | "window" | "stair" | "stairFlight" | "ramp" | "rampFlight" | "slab" | "alignment"
+
+/// A role: what a rule means by an object, such as a load-bearing wall. It
+/// names no model schema; a `MappingDefinition` says how one states it.
+///
+/// Since format version 0.4.0.
+class RoleDefinition {
+  /// Its id.
+  id: Types.QualifiedIdentifier
+
+  /// Its name.
+  name: Types.LocalizedText
+
+  /// Where it comes from. Citations never change a result.
+  citations: Listing<Citations.Citation>(isDistinctBy((it) -> it.id)) = new {}
+
+  /// What is one and what is not, in enough words that two people decide alike.
+  description: Types.LocalizedText?
+
+  /// The broader roles every object of this one has too.
+  kindOf: Listing<Types.QualifiedIdentifier>(isDistinct) = new {}
+
+  /// The kind of object it is, where measured values are defined for that kind.
+  /// It counts where the source leaves the kind of an object open.
+  objectKind: ObjectKind?
+}
+
+/// How a `MappingDefinition` recognises a role.
+///
+/// Since format version 0.4.0.
+class RoleMapping {
+  /// The objects that have the role. A broader role it names is read as the
+  /// mappings state that one, without its narrower roles.
+  selector: Selectors.Selector
+
+  /// Whether they are added to those of the mappings before it, instead of
+  /// replacing them.
+  adds: Boolean = false
+}
+
+/// How a `MappingDefinition` reads a property.
+///
+/// Since format version 0.4.0.
+class PropertyMapping {
+  /// The value, of the kind the property states; absent where it is null.
+  expression: Expressions.Expression
+}
+
+/// The roles a `MappingDefinition` gives and denies one object, over what its
+/// selectors and earlier mappings say.
+///
+/// Since format version 0.4.0.
+class ObjectRoles {
+  /// The roles it has.
+  has: Listing<Types.QualifiedIdentifier>(isDistinct) = new {}
+
+  /// The roles it has not.
+  hasNot: Listing<Types.QualifiedIdentifier>(isDistinct) = new {}
+}
+
+/// How models of one or more type systems state roles and properties.
+///
+/// Since format version 0.4.0.
+class MappingDefinition {
+  /// The type systems it speaks of, such as releases of a schema.
+  typeSystems: Listing<Types.QualifiedIdentifier>(!isEmpty, isDistinct)
+
+  /// The roles of single objects, by the id an object has outside its file, such
+  /// as an IFC `GlobalId`: for what no selector tells. It ties the mapping to the
+  /// models of one project.
+  objects: Mapping<Types.NonBlankText, ObjectRoles> = new {}
+
+  /// How each property without external names is read, by its id.
+  properties: Mapping<Types.QualifiedIdentifier, PropertyMapping> = new {}
+
+  /// How each role is recognised, by its id.
+  roles: Mapping<Types.QualifiedIdentifier, RoleMapping> = new {}
+}
+
 // Rule definitions, their parameters and the object types, properties and
 // property sets they name.
 
@@ -239,6 +346,12 @@ definitions: Mapping<Types.QualifiedIdentifier, RuleDefinition>(toMap().every((k
     id = key
   }
 }
+
+/// How models of a type system state roles and properties. A package with any
+/// is supplied with the models, never used by a rule set.
+///
+/// Since format version 0.4.0.
+mappings: Listing<MappingDefinition> = new {}
 
 /// The measurements an engine does not make and whoever checks supplies, by id.
 ///
@@ -265,6 +378,15 @@ properties: Mapping<Types.QualifiedIdentifier, PropertyDefinition>(toMap().every
 
 /// The property sets, by id.
 propertySets: Mapping<Types.QualifiedIdentifier, PropertySetDefinition>(toMap().every((key, value) -> key == value.id)) = new {
+  default { key ->
+    id = key
+  }
+}
+
+/// What rules mean by their objects, whatever a model schema calls them, by id.
+///
+/// Since format version 0.4.0.
+roles: Mapping<Types.QualifiedIdentifier, RoleDefinition>(toMap().every((key, value) -> key == value.id)) = new {
   default { key ->
     id = key
   }

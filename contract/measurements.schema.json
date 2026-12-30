@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://axioval.github.io/mcs/contract/0.3.0/measurements.schema.json",
+  "$id": "https://axioval.github.io/mcs/contract/0.4.0/measurements.schema.json",
   "title": "Supplied measurements",
   "description": "The results of one measurement a definition package declares, as another program computed them. Whoever checks supplies the file beside the model; it is never part of a package.",
-  "x-version": "0.3.0",
+  "x-version": "0.4.0",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -33,7 +33,7 @@
       "type": "object",
       "default": {},
       "additionalProperties": {
-        "$ref": "https://axioval.github.io/mcs/contract/0.3.0/mcs.schema.json#/$defs/ScalarValue"
+        "$ref": "https://axioval.github.io/mcs/contract/0.4.0/mcs.schema.json#/$defs/ScalarValue"
       },
       "description": "What it was computed with. Exactly what the declaration states, or the results are not read."
     },

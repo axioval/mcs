@@ -98,6 +98,12 @@ MODULES: dict[str, tuple[str, ...]] = {
         "TableColumnDefinition",
         "ParameterDefinition",
         "RuleDefinition",
+        "ObjectKind",
+        "RoleDefinition",
+        "RoleMapping",
+        "PropertyMapping",
+        "ObjectRoles",
+        "MappingDefinition",
         "DefinitionPackage",
     ),
     "RuleSets": (

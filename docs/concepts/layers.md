@@ -29,6 +29,9 @@ bindings. The stable ID is what rules reference; adapters map only authenticated
 bindings to supported model schemas. Project-local concepts remain explicitly
 local.
 
+A package may also declare **roles**, which say what a rule means by an object and name
+no model schema. [Mappings](roles.md) supplied with the models say how one states them.
+
 !!! important
     `PropertySetDefinition` does **not** list or own properties. A property may
     appear in multiple external containers. Container membership becomes
