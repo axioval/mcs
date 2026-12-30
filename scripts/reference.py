@@ -336,7 +336,7 @@ class Pages:
             rows = [
                 (
                     f"`{p['name']}`",
-                    self.measured_kind(p["kind"]),
+                    self.measured_kind(p["kind"], p.get("unit")),
                     self.stated(p),
                     self.meaning(p),
                 )
@@ -359,10 +359,12 @@ class Pages:
         )
 
     @staticmethod
-    def measured_kind(kind: dict[str, Any]) -> str:
+    def measured_kind(kind: dict[str, Any], unit: str | None = None) -> str:
         if options := kind.get("options"):
             return ", ".join(f"`{option}`" for option in options)
         dimension = f" ({kind['dimension']})" if "dimension" in kind else ""
+        if unit:
+            dimension = f" (`{unit}`)"
         return f"`{kind['type']}`{dimension}"
 
     def entry(

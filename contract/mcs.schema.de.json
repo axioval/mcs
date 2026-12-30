@@ -545,5 +545,6 @@
 "The scans of what was built, in the models' own coordinates.": "Die Scans des Gebauten, in den eigenen Koordinaten der Modelle.",
 "A scan of a `PackageTest`, in the models' own coordinates.": "Ein Scan eines `PackageTest`, in den eigenen Koordinaten der Modelle.",
 "How far any point may lie from the surface it was scanned on, in metres: more than zero.": "Wie weit ein Punkt von der gescannten Oberfläche entfernt liegen kann, in Metern: mehr als null.",
-"Its LAS, LAZ or E57 file, relative to the package's `tests` folder.": "Seine LAS-, LAZ- oder E57-Datei, relativ zum Ordner `tests` des Pakets."
+"Its LAS, LAZ or E57 file, relative to the package's `tests` folder.": "Seine LAS-, LAZ- oder E57-Datei, relativ zum Ordner `tests` des Pakets.",
+"What an author calls a node of an expression: one text, or a text with translations.": "Wie der Autor einen Knoten eines Ausdrucks nennt: ein Text oder ein Text mit Übersetzungen."
 }

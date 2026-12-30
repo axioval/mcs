@@ -37,7 +37,18 @@ the expression as `value`.
 ## The building blocks
 
 Every node is tagged by `kind` and may carry a `label`, the name findings use
-for it instead of its rendered form.
+for it instead of its rendered form. Since format 0.3.0 it may be a
+`LocalizedText`, so a finding in German uses the German name:
+
+??? example "Show a label in two languages"
+    ```pkl
+    label = new Types.LocalizedText {
+      default = "clear width"
+      translations { ["de"] = "lichte Breite" }
+    }
+    ```
+
+In a language it does not state, findings use the default.
 
 | Group | Kinds |
 | --- | --- |

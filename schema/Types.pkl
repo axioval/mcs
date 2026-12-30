@@ -58,6 +58,10 @@ class LocalizedText {
   translations: Mapping<String, String> = new {}
 }
 
+/// What an author calls a node of an expression: one text, or a text with
+/// translations.
+typealias Label = NonBlankText|LocalizedText
+
 /// What a package is: its id and version, and how it is presented.
 class PackageMetadata {
   /// The package's id, which rule sets name it by.

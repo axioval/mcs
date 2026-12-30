@@ -24,6 +24,11 @@ version and digest.
 - **Tests on a site**: a package test states the `terrain`, the context `zones` and
   the `pointClouds` beside its models, so rules on the ground, plots, zoning areas and
   what was built are tested too.
+- **Names in several languages**: the `label` of an expression node takes a text with
+  translations as well as one text, so findings name it in the reader's language.
+- **Units**: a parameter of a measured value states the `unit` its number is in. Angles,
+  areas, volumes and shares that were listed as lengths or plain numbers have their own
+  kind. An angle takes a rule's plain number as degrees.
 - **Labels**: the registry of measured values labels every parameter in English and
   German beside its description.
 - **Tables in steps**: a `lookup` says in `steps` that the rows of a numeric key

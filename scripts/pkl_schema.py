@@ -44,6 +44,7 @@ MODULES: dict[str, tuple[str, ...]] = {
         "Sha256",
         "Severity",
         "LocalizedText",
+        "Label",
         "PackageMetadata",
     ),
     "Citations": (

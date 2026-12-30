@@ -4,7 +4,7 @@
   "version": "0.3.0",
   "packageZipUrl": "https://github.com/axioval/mcs/releases/download/v0.3.0/axioval.mcs@0.3.0.zip",
   "packageZipChecksums": {
-    "sha256": "ec75042bf2fd0cb89c7c41b2bb63dbfafa5a23b9a9fcd7c7fd2a8257cd324ba8"
+    "sha256": "cdcc0fb70917f3e5b0175caa74ecef3b2ccb94c8e009ab6aee86ec7fc80b2322"
   },
   "dependencies": {
     "ifc": {

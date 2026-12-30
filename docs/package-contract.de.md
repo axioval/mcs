@@ -24,6 +24,8 @@ Das Format steht einmal, in [`contract/`](https://github.com/axioval/mcs/tree/ma
 
 Die Schemas sind JSON Schema 2020-12 mit wenigen Zusätzen: `x-since` ist die Formatversion, mit der ein Teil kam, `x-keyed-by` die Angabe, die in einer Zuordnung der Schlüssel ist, `x-unique-by` die Angabe, die in einer Liste nie doppelt vorkommt, `x-references-since` die Version, seit der ein Parameter eines gemessenen Werts `@name` annimmt, `x-parameter-references` die Angaben, die als `@name` einen Parameter der Regel nennen dürfen (`zone.value` die Angabe `value` eines Knotens der Art `zone`), und `x-reserved-sets` die reservierten Eigenschaftsmengen, die mit einer späteren Version kamen. Jede Version steht unter `https://axioval.github.io/mcs/contract/<version>/`.
 
+In `measured.json` ist `unit` eines Parameters die Einheit seiner Zahl: `m`, `m2`, `m3` oder `deg`. Zeigen Sie sie neben dem Wert; ein Parameter ohne Einheit, etwa ein Anteil, ist eine reine Zahl.
+
 ## Versionen
 
 Ein Dokument nennt in `schemaVersion` die **niedrigste** Formatversion, die es braucht. Wer nichts Neues verwendet, nennt weiter die alte Version, und Werkzeuge dieser Version lesen es weiter.

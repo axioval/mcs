@@ -39,7 +39,18 @@ bindet ihn mit `Expressions.ExpressionValue`; normalisiert lautet er
 ## Die Bausteine
 
 Jeder Knoten trägt eine Art `kind` und optional ein `label`, unter dem Befunde
-ihn statt seiner ausgeschriebenen Form nennen.
+ihn statt seiner ausgeschriebenen Form nennen. Seit Format 0.3.0 darf es ein
+`LocalizedText` sein, sodass ein deutscher Befund den deutschen Namen nennt:
+
+??? example "Ein Name in zwei Sprachen"
+    ```pkl
+    label = new Types.LocalizedText {
+      default = "clear width"
+      translations { ["de"] = "lichte Breite" }
+    }
+    ```
+
+In einer Sprache, die es nicht angibt, steht der Text aus `default`.
 
 | Gruppe | Arten |
 | --- | --- |

@@ -70,7 +70,7 @@ abstract class Expression {
   kind: String
 
   /// The name findings show in place of the node's rendered form.
-  label: Types.NonBlankText?
+  label: Types.Label?
 }
 
 /// A constant of one scalar kind.

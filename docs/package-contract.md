@@ -37,6 +37,10 @@ member `value` of a node of the kind `zone`), and `x-reserved-sets` the reserved
 property sets that came with a later version. Every version is published under
 `https://axioval.github.io/mcs/contract/<version>/`.
 
+In `measured.json` the `unit` of a parameter is the unit its number is in: `m`,
+`m2`, `m3` or `deg`. Show it beside the value; a parameter without one, such as a
+share, is a plain number.
+
 ## Versions
 
 A document states in `schemaVersion` the **lowest** format version it needs. A
