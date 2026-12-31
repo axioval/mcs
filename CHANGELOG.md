@@ -22,6 +22,8 @@ version and digest.
   models are read with.
 - **Selections everywhere**: every parameter of a measured value that names objects takes a
   selector of the rule. `alignment`, `levels`, `roof` and others took class names only.
+- The parameter `overall` of a measured value is called "Overall size": it is a width in
+  `door_clear_width` and a height in `door_clear_height`.
 
 The layout of an archive is still 0.2.0.
 
