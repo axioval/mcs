@@ -15,7 +15,7 @@ Darum bleiben drei Dinge getrennt:
 
 Ein neues Format braucht eine Zuordnung. Keine Regel ändert sich.
 
-`roles`, `mappings` und der Selektor `role` brauchen die Formatversion 0.4.0.
+`roles`, `mappings` und die Selektoren `role` und `objectKind` brauchen die Formatversion 0.4.0.
 
 ## Eine Rolle
 
@@ -55,6 +55,20 @@ Eine Regel wählt die Objekte einer Rolle mit dem Selektor `role`.
     ```pkl
     applicability = new Selectors.RoleSelector { role = "org.example:bearing-wall" }
     ```
+
+## Eine neutrale Art
+
+Manche Regeln meinen jedes Bauteil: was einem Rollstuhl im Weg steht oder mit einem Kanal
+kollidieren kann. Der Selektor `objectKind` wählt die Objekte einer Art, die jedes Format
+kennt, einschließlich feinerer Arten, ohne eine Klasse oder eine Rolle zu nennen.
+
+??? example "Selektor anzeigen"
+    ```pkl
+    new Selectors.ObjectKindSelector { objectKind = "physical" }
+    ```
+
+Das Modell nennt die Art. Wo seine Klasse sie offen lässt, tut es eine Rolle des Objekts.
+Ein Objekt, dessen Art keines von beiden nennt, bleibt unentschieden.
 
 ## Eine Zuordnung
 

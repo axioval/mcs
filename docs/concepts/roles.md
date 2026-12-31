@@ -14,7 +14,7 @@ So three things are kept apart:
 
 A new format needs a mapping. No rule changes.
 
-`roles`, `mappings` and the selector `role` need format version 0.4.0.
+`roles`, `mappings` and the selectors `role` and `objectKind` need format version 0.4.0.
 
 ## A role
 
@@ -52,6 +52,20 @@ A rule picks the objects of a role with the selector `role`.
     ```pkl
     applicability = new Selectors.RoleSelector { role = "org.example:bearing-wall" }
     ```
+
+## A neutral kind
+
+Some rules mean every physical element: whatever stands in the way of a wheelchair, or
+may clash with a duct. The selector `objectKind` picks the objects of a kind every
+format has, finer kinds included, with neither a class nor a role.
+
+??? example "Show a selector"
+    ```pkl
+    new Selectors.ObjectKindSelector { objectKind = "physical" }
+    ```
+
+The model tells the kind. Where its class leaves that open, a role of the object does. An
+object whose kind neither tells is left undecided.
 
 ## A mapping
 

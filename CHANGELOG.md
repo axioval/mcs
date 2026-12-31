@@ -16,6 +16,8 @@ version and digest.
 - **Roles**: a definition package declares in `roles` what rules mean by their objects,
   such as a load-bearing wall, without naming a model schema, and the selector `role`
   picks them (#26). A property may be declared without external names.
+- **Neutral kinds**: the selector `objectKind` picks the objects of a kind every format
+  has, such as every physical element, without a class or a role.
 - **Mappings**: a package supplied with the models says in `mappings`, for a type system,
   which selector recognises a role and which expression reads a property (#27). Mappings
   of a format, an office and a project apply one after another. A test names those its

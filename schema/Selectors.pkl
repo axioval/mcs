@@ -3,6 +3,7 @@
 /// Written by `scripts/pkl_schema.py` from `contract/mcs.schema.json`.
 module axioval.mcs.Selectors
 
+import "Definitions.pkl"
 import "Types.pkl"
 import "Values.pkl"
 
@@ -367,4 +368,18 @@ class RoleSelector extends Selector {
 
   /// The id of the role.
   role: Types.QualifiedIdentifier
+}
+
+/// Objects of a neutral kind, such as every physical element, finer kinds
+/// included, whatever the source calls them.
+///
+/// The source tells the kind, and where it leaves it open, the object's roles
+/// do. An object whose kind neither tells is not evaluated, never unselected.
+///
+/// Since format version 0.4.0.
+class ObjectKindSelector extends Selector {
+  kind: "objectKind" = "objectKind"
+
+  /// The kind of object.
+  objectKind: Definitions.ObjectKind
 }
