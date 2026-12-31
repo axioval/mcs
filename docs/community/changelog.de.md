@@ -11,6 +11,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Paket
 
 ## [Unveröffentlicht]
 
+## [0.4.0] - 2026-12-31
+
 ### Das Format
 
 Version 0.4.0 ergänzt nur. Jedes gültige Dokument bleibt gültig und behält Version und Digest.
@@ -19,6 +21,7 @@ Version 0.4.0 ergänzt nur. Jedes gültige Dokument bleibt gültig und behält V
 - **Neutrale Arten**: Der Selektor `objectKind` wählt die Objekte einer Art, die jedes Format kennt, etwa alle Bauteile, ohne eine Klasse oder eine Rolle zu nennen.
 - **Zuordnungen**: Ein mit den Modellen geliefertes Paket sagt in `mappings` für ein Typsystem, welcher Selektor eine Rolle erkennt und welcher Ausdruck eine Eigenschaft liest (#27). Zuordnungen eines Formats, eines Büros und eines Projekts gelten nacheinander. Ein Test nennt die, mit denen seine Modelle gelesen werden.
 - **Auswahl überall**: Jeder Parameter eines Messwerts, der Objekte nennt, nimmt einen Selektor der Regel. `alignment`, `levels`, `roof` und andere nahmen nur Klassennamen.
+- Der Parameter `overall` eines Messwerts heißt „Gesamtmaß“: In `door_clear_width` ist er eine Breite, in `door_clear_height` eine Höhe.
 
 Der Aufbau eines Archivs bleibt 0.2.0.
 

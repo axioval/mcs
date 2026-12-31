@@ -43,7 +43,7 @@ Sie können die Dokumente auch als JSON schreiben und brauchen dann kein Pkl.
     amends "pkl:Project"
 
     dependencies {
-      ["mcs"] { uri = "package://axioval.github.io/mcs/axioval.mcs@0.3.0" }
+      ["mcs"] { uri = "package://axioval.github.io/mcs/axioval.mcs@0.4.0" }
       ["ifc"] { uri = "package://openbimrs.github.io/pkl/openbim.ifc@0.2.1" }
     }
     ```

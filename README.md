@@ -105,7 +105,7 @@ Depend on the Pkl package and pack the folder with the tool of the
 
 ```pkl
 dependencies {
-  ["mcs"] { uri = "package://axioval.github.io/mcs/axioval.mcs@0.3.0" }
+  ["mcs"] { uri = "package://axioval.github.io/mcs/axioval.mcs@0.4.0" }
 }
 ```
 

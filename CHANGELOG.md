@@ -8,6 +8,8 @@ once a release is tagged.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
 ### The format
 
 Version 0.4.0 only adds. Every document that is valid stays valid and keeps its
