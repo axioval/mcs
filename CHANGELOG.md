@@ -8,6 +8,9 @@ once a release is tagged.
 
 ## [Unreleased]
 
+- Documented: a rule on a role that a model never states is undecided in that model and
+  does not pass.
+
 ## [0.4.0] - 2026-12-31
 
 ### The format

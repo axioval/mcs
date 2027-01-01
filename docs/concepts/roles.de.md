@@ -126,6 +126,13 @@ eigenen Objekttypen und Eigenschaften.
 Eine Rolle, die keine Zuordnung für ein Modell angibt, lässt die Regeln, die sie
 nennen, dort unentschieden. Sie bestehen nie, nur weil eine Zuordnung fehlt.
 
+Die meisten Modelle kennzeichnen nur, was ein Kennzeichen hat. Eine Zuordnung darf
+Schweigen deshalb als Nein lesen: Ohne `certain` ist eine Wand, die nicht angibt, ob sie
+trägt, nicht tragend. Ein Modell, das gar keine Wand kennzeichnet, sagt dagegen nichts
+aus. Wählt eine Regel zu einer Rolle in einem Modell nichts aus, und einige Objekte nur
+deshalb nicht, weil das Modell nichts dazu angibt, so bleibt sie dort unentschieden,
+einmal.
+
 ## In einem Test
 
 Der Test eines Pakets nennt in `mappings`, womit seine Modelle gelesen werden. So

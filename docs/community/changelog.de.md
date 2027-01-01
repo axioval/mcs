@@ -11,6 +11,9 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Paket
 
 ## [Unveröffentlicht]
 
+- Dokumentiert: Eine Regel zu einer Rolle, die ein Modell nirgends angibt, bleibt in
+  diesem Modell unentschieden und besteht nicht.
+
 ## [0.4.0] - 2026-12-31
 
 ### Das Format

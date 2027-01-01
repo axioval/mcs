@@ -123,6 +123,12 @@ object types and properties.
 A role that no mapping states for a model leaves the rules naming it undecided there.
 They never pass for want of a mapping.
 
+Most models mark only what has a mark, so a mapping may read silence as no: without
+`certain`, a wall that does not say that it bears load is not load-bearing. A model that
+marks no wall at all says nothing, though. Where a rule on a role selects nothing in a
+model, and some objects only because the model does not say, the rule is undecided there,
+once.
+
 ## In a test
 
 A package's test names in `mappings` what its models are read with. This is also how a
